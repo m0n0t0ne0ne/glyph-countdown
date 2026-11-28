@@ -32,18 +32,16 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * The timer screen. The glyph face (a live preview of the Glyph Matrix) is the dial. Below it one
- * tall chip shows HR / MIN / SEC: tap a unit to pick it for the dial, tap it again to type a time.
- * Typing works like Google Clock: digits fill in from the right (23 → 23 s, 2315 → 23 min 15 s,
- * 7800 → 78 min, rolled over to 1 h 18 min). One row of chips opens the face picker, the time's-up
- * alert and Settings. Reset, Start and 00 sit at the bottom, where the thumb is.
+ * The timer screen (2.4: Matrix Dial, drawn on the widgets' Isometric Pad). The glyph face (a live
+ * preview of the Glyph Matrix, as a wireframe disc) is the dial. Under it the time is the widgets'
+ * extruded seven-segment lettering, its depth the time left, with HR / MIN / SEC under the digits:
+ * tap a unit to pick it for the dial, tap it again to type a time. Typing works like Google Clock:
+ * digits fill in from the right (23 → 23 s, 2315 → 23 min 15 s, 7800 → 78 min, rolled over to
+ * 1 h 18 min). A ruled table opens the face picker and the time's-up alert; the settings button sits
+ * in the header. Reset, Start and 00 sit at the bottom, where the thumb is.
  */
 public class MainActivity extends Activity implements TimerState.Listener, DialView.Listener, SensorEventListener {
-    // set from Palette in onCreate: BLACK is the background role, WHITE the foreground role
-    private static int BLACK, WHITE, GREY, BORDER;
-    private int SUB, FAINT, CHIP, KEY, KEY_PRESS, OFF;
-    private static final int RED = 0xFFE8202A;
-    private boolean appliedDark;
+    private Palette pal;
 
     private final TimerState st = TimerState.get();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -51,13 +49,11 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
     private int screenW;
 
     private DialView dial;
-    private TextView status, interp, primary, zero, hint, faceLabel, alertLabel;
-    private LinearLayout bigChip, chipRow, controls, keypad;
-    private final TextView[] segDigits = new TextView[3];
-    private final TextView[] segUnits = new TextView[3];
-    private final LinearLayout[] segs = new LinearLayout[3];
-    private TextView setKey, key0, key00;
-    private ResetButton reset;
+    private TimeView time;
+    private TextView interp, primary, zero, hint, faceLabel, alertLabel, setKey, key0, key00;
+    private LinearLayout table, controls, keypad;
+    private Pad.Icon resetIcon;
+    private View reset;
     private int bottomInset;
 
     // typing: digits fill in from the right into HH MM SS, at most six
@@ -80,15 +76,7 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        Palette pal = Palette.of(this);
-        appliedDark = pal.dark;
-        BLACK = pal.bg; WHITE = pal.fg; GREY = pal.grey; BORDER = pal.border;
-        SUB = pal.dark ? 0xFFA3A9AE : 0xFF4F555A;
-        FAINT = pal.dark ? 0xFF666D72 : 0xFF868C91;
-        CHIP = pal.dark ? 0xFF0B0D0E : 0xFFFFFFFF;
-        KEY = pal.dark ? 0xFF1E2225 : 0xFFFFFFFF;
-        KEY_PRESS = pal.dark ? 0xFF2C3236 : 0xFFD3D7DA;
-        OFF = pal.dark ? 0xFF4A5055 : 0xFFB8BDC1;
+        pal = Palette.of(this);
         Palette.applyBars(this, pal);
         dp = getResources().getDisplayMetrics().density;
         screenW = getResources().getDisplayMetrics().widthPixels;
@@ -103,130 +91,99 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
 
     private View buildUi() {
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BLACK);
+        root.setBackground(Pad.ground(pal, dp));
 
         final LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
 
-        // header: just the title
-        TextView title = text("Timer", 32, WHITE, Fonts.doto(this));
-        title.setLetterSpacing(0.03f);
-        col.addView(title, new LinearLayout.LayoutParams(-1, px(44)));
+        // header: title, and the settings button on the right
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(Pad.title(this, pal, "Timer"), new LinearLayout.LayoutParams(0, -2, 1));
+        Pad.Icon gear = new Pad.Icon(this, pal, Pad.Icon.GEAR);
+        gear.setContentDescription("Settings");
+        gear.setBackground(Pad.outlined(pal, dp, true));
+        gear.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }
+        });
+        header.addView(gear, new LinearLayout.LayoutParams(px(48), px(48)));
+        col.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
         // the face is the dial
         dial = new DialView(this);
         dial.setListener(this);
         int size = dialSize(false);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(size, size);
-        dl.topMargin = px(24);
+        dl.topMargin = px(8);
         col.addView(dial, dl);
 
-        // REMAINING / PAUSED / TIME'S UP while it runs
-        status = text("", 12, SUB, Fonts.monoBold(this));
-        status.setLetterSpacing(0.2f);
-        status.setGravity(Gravity.CENTER);
-        col.addView(status, new LinearLayout.LayoutParams(-1, px(32)));
-
-        // the time: one tall chip, HR / MIN / SEC
-        bigChip = new LinearLayout(this);
-        bigChip.setPadding(px(6), px(6), px(6), px(6));
-        String[] units = {"HR", "MIN", "SEC"};
-        String[] spoken = {"Hours", "Minutes", "Seconds"};
-        for (int i = 0; i < 3; i++) {
-            final int u = i;
-            LinearLayout s = new LinearLayout(this);
-            s.setOrientation(LinearLayout.VERTICAL);
-            s.setGravity(Gravity.CENTER);
-            s.setClickable(true);
-            s.setFocusable(true);
-            s.setContentDescription(spoken[i]);
-            s.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) { onSegment(u); }
-            });
-            TextView d = text("00", 48, WHITE, Fonts.doto(this));
-            d.setGravity(Gravity.CENTER);
-            s.addView(d, new LinearLayout.LayoutParams(-2, -2));
-            TextView un = text(units[i], 12, SUB, Fonts.monoBold(this));
-            un.setLetterSpacing(0.15f);
-            LinearLayout.LayoutParams ul = new LinearLayout.LayoutParams(-2, -2);
-            ul.topMargin = px(8);
-            s.addView(un, ul);
-            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -1, 1);
-            if (i > 0) sl.leftMargin = px(4);
-            bigChip.addView(s, sl);
-            segs[i] = s; segDigits[i] = d; segUnits[i] = un;
-        }
-        col.addView(bigChip, new LinearLayout.LayoutParams(-1, px(104)));
+        // the time: extruded like the widgets, with HR / MIN / SEC under the digits
+        time = new TimeView(this);
+        col.addView(time, new LinearLayout.LayoutParams(-1, -2));
 
         // while typing: how the digits were read
-        interp = text("", 12, WHITE, Fonts.mono(this));
+        interp = Pad.text(this, "", 12, pal.ink, false);
         interp.setLetterSpacing(0.08f);
         interp.setGravity(Gravity.CENTER);
         interp.setSingleLine(true);
         interp.setEllipsize(TextUtils.TruncateAt.END);
         interp.setVisibility(View.GONE);
-        col.addView(interp, new LinearLayout.LayoutParams(-1, px(32)));
+        col.addView(interp, new LinearLayout.LayoutParams(-1, px(28)));
 
-        // one row of chips: face, alert, settings
-        chipRow = new LinearLayout(this);
-        chipRow.setGravity(Gravity.CENTER_VERTICAL);
-        // the face name is short, so its chip fits its label; the alert chip takes the rest for the sound's name
-        faceLabel = chip(chipRow, new FaceIcon(this), false, new View.OnClickListener() {
+        // ruled table: the countdown face and the time's-up alert
+        table = new LinearLayout(this);
+        table.setOrientation(LinearLayout.VERTICAL);
+        View top = new View(this);
+        top.setBackgroundColor(pal.rule);
+        table.addView(top, new LinearLayout.LayoutParams(-1, Math.max(1, px(0.8f))));
+        faceLabel = tableRow(table, "FACE", new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, CountdownStyleActivity.class)); }
         });
-        alertLabel = chip(chipRow, new BellIcon(this), true, new View.OnClickListener() {
+        alertLabel = tableRow(table, "ALERT", new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, TimesUpActivity.class)); }
         });
-        GearIcon gear = new GearIcon(this);
-        gear.setContentDescription("Settings");
-        gear.setBackground(pill(CHIP, BORDER));
-        gear.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }
-        });
-        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(px(48), px(48));
-        gl.leftMargin = px(8);
-        chipRow.addView(gear, gl);
-        LinearLayout.LayoutParams crl = new LinearLayout.LayoutParams(-1, px(48));
-        crl.topMargin = px(24);
-        col.addView(chipRow, crl);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
+        tl.topMargin = px(16);
+        col.addView(table, tl);
 
         col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1)); // spacer
 
         // reset + start + zero
         controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER);
-        reset = new ResetButton(this);
+        resetIcon = new Pad.Icon(this, pal, Pad.Icon.RESET);
+        reset = resetIcon;
         reset.setContentDescription("Reset timer");
         reset.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (st.mode != TimerState.SET) TimerService.send(MainActivity.this, TimerService.ACTION_RESET);
             }
         });
-        controls.addView(reset, new LinearLayout.LayoutParams(px(56), px(56)));
-        primary = text("START", 15, BLACK, Fonts.monoBold(this));
+        controls.addView(reset, new LinearLayout.LayoutParams(px(64), px(56)));
+        primary = Pad.text(this, "START", 15, pal.pad, true);
         primary.setLetterSpacing(0.25f);
         primary.setGravity(Gravity.CENTER);
         primary.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { onPrimary(); }
         });
-        int primaryW = Math.min(px(190), screenW - px(48) - px(56 + 16 + 16 + 56));
-        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(primaryW, px(64));
-        pl.leftMargin = px(16);
+        int primaryW = Math.min(px(190), screenW - px(48) - px(64 + 12 + 12 + 64));
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(primaryW, px(56));
+        pl.leftMargin = px(12);
         controls.addView(primary, pl);
-        zero = text("00", 15, WHITE, Fonts.monoBold(this));
+        zero = Pad.text(this, "00", 15, pal.ink, true);
         zero.setGravity(Gravity.CENTER);
         zero.setContentDescription("Zero out timer");
         zero.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { onZero(); }
         });
-        LinearLayout.LayoutParams zl = new LinearLayout.LayoutParams(px(56), px(56));
-        zl.leftMargin = px(16);
+        LinearLayout.LayoutParams zl = new LinearLayout.LayoutParams(px(64), px(56));
+        zl.leftMargin = px(12);
         controls.addView(zero, zl);
         col.addView(controls, new LinearLayout.LayoutParams(-1, -2));
 
-        hint = text("", 12, SUB, Fonts.mono(this));
+        hint = Pad.text(this, "", 12, pal.sub, false);
         hint.setGravity(Gravity.CENTER);
         hint.setSingleLine(true); // a wrapped hint would push the buttons up
         hint.setEllipsize(TextUtils.TruncateAt.END);
@@ -234,12 +191,14 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         hl.topMargin = px(16);
         col.addView(hint, hl);
 
-        // the keypad: slides up while typing; the big chip above is the readout
+        // the keypad: slides up while typing; the extruded time above is the readout
         keypad = new LinearLayout(this);
         keypad.setOrientation(LinearLayout.VERTICAL);
-        // plain keys on the page background: no sheet, no border, no key fills
-        keypad.setBackgroundColor(BLACK);
+        keypad.setBackground(Pad.ground(pal, dp));
         keypad.setClickable(true); // taps between keys don't fall through
+        View edge = new View(this);
+        edge.setBackgroundColor(pal.ink);
+        keypad.addView(edge, new LinearLayout.LayoutParams(-1, Math.max(1, px(1))));
         String[][] keys = {{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}, {"00", "0", "DEL"}};
         for (int row = 0; row < 4; row++) {
             LinearLayout line = new LinearLayout(this);
@@ -247,18 +206,17 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
                 final String k = keys[row][cI];
                 View key;
                 if ("DEL".equals(k)) {
-                    DeleteIcon del = new DeleteIcon(this);
+                    Pad.Icon del = new Pad.Icon(this, pal, Pad.Icon.DELETE);
                     del.setContentDescription("Delete");
                     key = del;
                 } else {
-                    TextView t = text(k, 36, WHITE, Fonts.doto(this));
+                    TextView t = Pad.text(this, k, 28, pal.ink, true);
                     t.setGravity(Gravity.CENTER);
                     if ("0".equals(k)) key0 = t;
                     if ("00".equals(k)) key00 = t;
                     key = t;
                 }
-                // pressing shows a soft circle that fades out
-                RippleDrawable press = new RippleDrawable(ColorStateList.valueOf(KEY_PRESS), null, null);
+                RippleDrawable press = new RippleDrawable(ColorStateList.valueOf(pal.press), null, null);
                 press.setRadius(px(32));
                 key.setBackground(press);
                 key.setClickable(true);
@@ -266,19 +224,19 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
                 key.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) { onKey(k); }
                 });
-                LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(0, px(64), 1);
-                line.addView(key, kl);
+                line.addView(key, new LinearLayout.LayoutParams(0, px(60), 1));
             }
             LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2);
+            if (row == 0) ll.topMargin = px(8);
             keypad.addView(line, ll);
         }
-        setKey = text("CANCEL", 15, BLACK, Fonts.monoBold(this));
+        setKey = Pad.text(this, "CANCEL", 15, pal.pad, true);
         setKey.setLetterSpacing(0.2f);
         setKey.setGravity(Gravity.CENTER);
         setKey.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { onSet(); }
         });
-        LinearLayout.LayoutParams skl = new LinearLayout.LayoutParams(-1, px(52));
+        LinearLayout.LayoutParams skl = new LinearLayout.LayoutParams(-1, px(56));
         skl.topMargin = px(12);
         keypad.addView(setKey, skl);
         keypad.setVisibility(View.GONE);
@@ -287,9 +245,9 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
                 android.graphics.Insets b = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                col.setPadding(px(24) + b.left, px(20) + b.top, px(24) + b.right, px(28) + b.bottom);
+                col.setPadding(px(24) + b.left, px(16) + b.top, px(24) + b.right, px(24) + b.bottom);
                 bottomInset = b.bottom;
-                keypad.setPadding(px(24) + b.left, px(12), px(24) + b.right, px(16) + b.bottom);
+                keypad.setPadding(px(24) + b.left, 0, px(24) + b.right, px(16) + b.bottom);
                 return WindowInsets.CONSUMED;
             }
         });
@@ -297,33 +255,33 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
     }
 
     private int dialSize(boolean small) {
-        int s = Math.min(screenW - px(90), px(300));
-        return small ? Math.round(s * 0.8f) : s;
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        int s = Math.max(px(200), Math.min(Math.min(screenW - px(48), px(340)), screenH - px(600)));
+        return small ? Math.round(s * 0.62f) : s;
     }
 
-    /** A 48 dp chip with an icon, a label and a ›; returns the label so it can be updated. */
-    private TextView chip(LinearLayout row, View icon, boolean grow, View.OnClickListener click) {
-        LinearLayout c = new LinearLayout(this);
-        c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setPadding(px(16), 0, px(14), 0);
-        c.setBackground(pill(CHIP, BORDER));
-        c.setClickable(true);
-        c.setFocusable(true);
-        c.setOnClickListener(click);
-        c.addView(icon, new LinearLayout.LayoutParams(px(16), px(16)));
-        TextView label = text("", 12, WHITE, Fonts.monoBold(this));
-        label.setLetterSpacing(0.12f);
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams ll = grow ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-2, -2);
-        ll.leftMargin = px(8);
-        ll.rightMargin = px(8);
-        c.addView(label, ll);
-        c.addView(text("›", 18, SUB, Fonts.mono(this)));
-        LinearLayout.LayoutParams cl = grow ? new LinearLayout.LayoutParams(0, -1, 1) : new LinearLayout.LayoutParams(-2, -1);
-        if (row.getChildCount() > 0) cl.leftMargin = px(8);
-        row.addView(c, cl);
-        return label;
+    /** One ruled row of the table: label left, value right, a chevron; returns the value. */
+    private TextView tableRow(LinearLayout table, String label, View.OnClickListener click) {
+        LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setMinimumHeight(px(52));
+        r.setBackground(Pad.ruled(pal, dp));
+        r.setClickable(true);
+        r.setFocusable(true);
+        r.setOnClickListener(click);
+        TextView l = Pad.text(this, label, 12, pal.sub, true);
+        l.setLetterSpacing(0.15f);
+        r.addView(l);
+        TextView value = Pad.text(this, "", 14, pal.ink, false);
+        value.setGravity(Gravity.END);
+        value.setSingleLine(true);
+        value.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(0, -2, 1);
+        vl.leftMargin = px(16);
+        r.addView(value, vl);
+        r.addView(new Pad.Icon(this, pal, Pad.Icon.CHEVRON), new LinearLayout.LayoutParams(px(24), px(24)));
+        table.addView(r, new LinearLayout.LayoutParams(-1, -2));
+        return value;
     }
 
     // ---- actions ---------------------------------------------------------------------
@@ -443,24 +401,19 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         boolean setting = mode == TimerState.SET;
         boolean running = !setting;
         boolean done = mode == TimerState.DONE;
+        hint.setTextColor(done ? pal.alarm : pal.sub);
         boolean empty = setting && st.setSeconds() <= 0;
 
-        // typing layout: smaller face, keypad up, chips and controls out of the way
+        // typing layout: smaller face, keypad up, table and controls out of the way
         int size = dialSize(typing);
         LinearLayout.LayoutParams dl = (LinearLayout.LayoutParams) dial.getLayoutParams();
-        if (dl.width != size) { dl.width = size; dl.height = size; dl.topMargin = px(typing ? 8 : 24); dial.setLayoutParams(dl); }
+        if (dl.width != size) { dl.width = size; dl.height = size; dl.topMargin = px(typing ? 0 : 8); dial.setLayoutParams(dl); }
         keypad.setVisibility(typing ? View.VISIBLE : View.GONE);
         interp.setVisibility(typing ? View.VISIBLE : View.GONE);
-        chipRow.setVisibility(typing ? View.GONE : View.VISIBLE);
+        table.setVisibility(typing ? View.GONE : View.VISIBLE);
         controls.setVisibility(typing ? View.INVISIBLE : View.VISIBLE);
         hint.setVisibility(typing ? View.INVISIBLE : View.VISIBLE);
-        status.setVisibility(typing ? View.INVISIBLE : View.VISIBLE); // keeps its 32 dp gap under the dial
-        bigChip.setBackground(rounded(Color.TRANSPARENT, px(32), typing ? WHITE : BORDER, typing ? 1.5f : 1f));
         dial.setTyping(typing, typing && !typed.isEmpty() && typedSeconds() <= 86399 ? typedSeconds() : st.setSeconds());
-
-        // status line
-        status.setText(running ? (done ? "TIME'S UP" : mode == TimerState.PAUSE ? "PAUSED" : "REMAINING") : "");
-        status.setTextColor(done ? RED : SUB);
 
         showTime();
 
@@ -477,35 +430,38 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
             else if (mIn > 59 || sIn > 59) line = (mIn > 59 ? mIn + " MIN" : sIn + " SEC") + " ROLLS OVER → " + h + " HR " + m + " MIN " + s + " SEC";
             else line = "= " + h + " HR " + m + " MIN " + s + " SEC";
             interp.setText(line);
-            interp.setTextColor(tooBig ? RED : typed.isEmpty() ? SUB : WHITE);
+            interp.setTextColor(tooBig ? pal.alarm : typed.isEmpty() ? pal.sub : pal.ink);
             boolean canSet = !tooBig;
-            int zeroKeys = typed.isEmpty() ? OFF : WHITE; // a leading zero does nothing
+            int zeroKeys = typed.isEmpty() ? pal.faint : pal.ink; // a leading zero does nothing
             key0.setTextColor(zeroKeys);
             key00.setTextColor(zeroKeys);
             setKey.setText(typed.isEmpty() ? "CANCEL" : "SET " + h + ":" + two(m) + ":" + two(s));
-            setKey.setBackground(pill(canSet ? WHITE : KEY, 0));
-            setKey.setTextColor(canSet ? BLACK : OFF);
+            setKey.setBackground(canSet ? Pad.filled(pal, dp, pal.ink) : Pad.outlined(pal, dp, false));
+            setKey.setTextColor(canSet ? pal.pad : pal.faint);
         }
 
-        // chips
-        faceLabel.setText(Prefs.style(this).toUpperCase());
-        alertLabel.setText(Sounds.selectedName(this).toUpperCase());
+        // table
+        faceLabel.setText(Prefs.style(this));
+        alertLabel.setText(Prefs.anim(this) + " · " + Sounds.selectedName(this));
         ((View) alertLabel.getParent()).setContentDescription("Time's up alert: " + Prefs.anim(this) + ", " + Sounds.selectedName(this) + ". Change");
         ((View) faceLabel.getParent()).setContentDescription("Countdown face: " + Prefs.style(this) + ". Change");
 
         // controls
         String label = setting ? "START" : mode == TimerState.RUN ? "PAUSE" : mode == TimerState.PAUSE ? "RESUME" : "DISMISS";
         primary.setText(label);
-        primary.setBackground(empty ? pill(KEY, 0) : pill(done ? RED : WHITE, 0));
-        primary.setTextColor(empty ? OFF : done ? 0xFFFFFFFF : BLACK);
+        primary.setBackground(empty ? Pad.outlined(pal, dp, false) : Pad.filled(pal, dp, done ? pal.alarm : pal.ink));
+        primary.setTextColor(empty ? pal.faint : pal.pad);
         boolean zeroOn = setting && !empty;
         zero.setEnabled(zeroOn);
-        zero.setTextColor(zeroOn ? WHITE : OFF);
-        zero.setBackground(pill(Color.TRANSPARENT, zeroOn ? BORDER : (appliedDark ? 0xFF2C3236 : 0xFFD3D7DA)));
+        zero.setTextColor(zeroOn ? pal.ink : pal.faint);
+        zero.setBackground(Pad.outlined(pal, dp, zeroOn));
         reset.setEnabled(running);
-        reset.invalidate();
-        if (setting) hint.setText(empty ? "Drag the face, or tap a number to type"
+        reset.setBackground(Pad.outlined(pal, dp, running));
+        resetIcon.setColour(running ? pal.ink : pal.faint);
+        if (setting) hint.setText(empty ? "Drag round the face, or tap a number to type"
                 : "Tap " + new String[]{"HR", "MIN", "SEC"}[dial.getUnit()] + " again to type, or flip to start");
+        else if (done) hint.setText("Time's up: pick the phone up, or tap Dismiss");
+        else if (mode == TimerState.PAUSE) hint.setText("Paused: resume, or reset to the set time");
         else hint.setText("Flip face-down to show it on the back");
 
         dial.invalidate();
@@ -513,41 +469,42 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         if (mode == TimerState.RUN || mode == TimerState.DONE) handler.post(frame);
     }
 
-    /** The big chip's digits: the set time, the time left, or the digits being typed. */
+    /** The extruded time: the set time, the time left, or the digits being typed. */
     private void showTime() {
         int mode = st.mode;
         boolean setting = mode == TimerState.SET, done = mode == TimerState.DONE;
+        TimeView t = time;
+        t.depth = typing ? 1f : IsoPad.frac(st);
+        t.picked = setting && !typing ? dial.getUnit() : -1;
+        t.alpha = done && !st.blink ? 0x48 : 0xFF;
+        t.backCol = mode == TimerState.PAUSE ? pal.faint : done ? Palette.mix(pal.alarm, pal.pad, .55f) : pal.back;
         if (typing) {
             String r = raw();
             int n = typed.length();
             boolean tooBig = typedSeconds() > 86399;
-            for (int i = 0; i < 3; i++) {
-                android.text.SpannableString sp = new android.text.SpannableString(r.substring(i * 2, i * 2 + 2));
-                for (int j = 0; j < 2; j++) {
-                    boolean on = i * 2 + j >= 6 - n;
-                    int c = tooBig ? RED : on ? WHITE : FAINT;
-                    sp.setSpan(new android.text.style.ForegroundColorSpan(c), j, j + 1, 0);
-                }
-                segDigits[i].setText(sp);
-                segUnits[i].setTextColor(i * 2 + 1 >= 6 - n ? SUB : FAINT);
-                segs[i].setBackground(null);
+            t.text = r.substring(0, 2) + ":" + r.substring(2, 4) + ":" + r.substring(4, 6);
+            t.inks = new int[8];
+            for (int i = 0, d = 0; i < 8; i++) {
+                if (i == 2 || i == 5) { t.inks[i] = pal.faint; continue; }
+                boolean on = d >= 6 - n;
+                t.inks[i] = tooBig ? pal.alarm : on ? pal.ink : pal.faint;
+                d++;
             }
-            return;
+            t.unitInks = new int[]{n >= 5 ? pal.sub : pal.faint, n >= 3 ? pal.sub : pal.faint, n >= 1 ? pal.sub : pal.faint};
+        } else {
+            long secs = st.displaySeconds();
+            long hh = secs / 3600, mm = secs % 3600 / 60, ss = secs % 60;
+            t.text = two(hh) + ":" + two(mm) + ":" + two(ss);
+            int ink = done ? pal.alarm : mode == TimerState.PAUSE ? pal.sub : pal.ink;
+            t.inks = new int[8];
+            java.util.Arrays.fill(t.inks, ink);
+            // an hour part of 00 fades back unless you're setting it
+            if (hh == 0 && !(setting && dial.getUnit() == TimerState.UNIT_H)) { t.inks[0] = pal.faint; t.inks[1] = pal.faint; t.inks[2] = pal.faint; }
+            int u = done ? pal.alarm : pal.sub;
+            t.unitInks = new int[]{u, u, u};
         }
-        long secs = st.displaySeconds();
-        long[] v = {secs / 3600, secs % 3600 / 60, secs % 60};
-        for (int i = 0; i < 3; i++) {
-            boolean picked = setting && dial.getUnit() == i;
-            boolean zeroPart = v[i] == 0 && (st.setSeconds() <= 0 && setting || (i == 0 && !picked));
-            int c = picked ? BLACK : zeroPart ? FAINT : i == 2 ? SUB : WHITE;
-            int uc = picked ? BLACK : zeroPart ? FAINT : SUB;
-            if (done) { c = RED; uc = RED; }
-            segDigits[i].setText(two(v[i]));
-            segDigits[i].setTextColor(c);
-            segUnits[i].setTextColor(uc);
-            segs[i].setBackground(picked ? rounded(WHITE, px(26), 0, 0) : null);
-            segs[i].setClickable(setting);
-        }
+        t.setClickable(setting);
+        t.invalidate();
     }
 
     // ---- lifecycle -------------------------------------------------------------------
@@ -555,7 +512,7 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
     @Override
     protected void onResume() {
         super.onResume();
-        if (Palette.isDark(this) != appliedDark) { recreate(); return; } // theme changed in Settings
+        if (pal.stale(this)) { recreate(); return; } // theme or widget colour changed in Settings
         st.addListener(this);
         if (gravity != null) sensors.registerListener(this, gravity, SensorManager.SENSOR_DELAY_UI);
         refresh();
@@ -603,164 +560,115 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
 
     private static String two(long n) { return n < 10 ? "0" + n : String.valueOf(n); }
 
-    private TextView text(String s, float sp, int color, android.graphics.Typeface tf) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(color);
-        t.setTypeface(tf);
-        t.setIncludeFontPadding(false);
-        t.setGravity(Gravity.CENTER_VERTICAL);
-        return t;
-    }
+    /**
+     * The time as the widgets draw it: seven-segment lettering extruded on the isometric grid, depth =
+     * time left, with a red Z dimension on the depth and HR / MIN / SEC under the digit pairs. Three
+     * transparent children cover the pairs, so each unit is its own tap target for TalkBack too.
+     */
+    final class TimeView extends FrameLayout {
+        String text = "00:00:00";
+        int[] inks = new int[8], unitInks = new int[3];
+        int picked = TimerState.UNIT_M, alpha = 0xFF, backCol;
+        float depth = 1f;
+        private final View[] hit = new View[3];
+        private final float[] centres = new float[3], bounds = new float[4];
+        private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float s, x0, top;
 
-    private GradientDrawable pill(int fill, int stroke) {
-        return rounded(fill, px(999), stroke, 1f);
-    }
-
-    private GradientDrawable rounded(int fill, int radius) { return rounded(fill, radius, 0, 0); }
-
-    private GradientDrawable rounded(int fill, int radius, int stroke, float strokeDp) {
-        GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(radius);
-        d.setColor(fill);
-        if (stroke != 0) d.setStroke(Math.max(1, Math.round(strokeDp * dp)), stroke);
-        return d;
-    }
-
-    /** Outlined gear that opens Settings. */
-    static class GearIcon extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        GearIcon(Context c) {
+        TimeView(Context c) {
             super(c);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2 * c.getResources().getDisplayMetrics().density);
-            p.setStrokeCap(Paint.Cap.ROUND);
-            p.setColor(WHITE);
-            setClickable(true);
-            setFocusable(true);
-        }
-        @Override protected void onDraw(Canvas c) {
-            float cx = getWidth() / 2f, cy = getHeight() / 2f, u = getWidth() / 56f;
-            c.drawCircle(cx, cy, 3.2f * u, p);
-            c.drawCircle(cx, cy, 7f * u, p);
-            for (int i = 0; i < 8; i++) {
-                double a = i * Math.PI / 4;
-                float sx = (float) Math.sin(a), sy = (float) Math.cos(a);
-                c.drawLine(cx + sx * 7f * u, cy + sy * 7f * u, cx + sx * 10f * u, cy + sy * 10f * u, p);
+            setWillNotDraw(false);
+            label.setTypeface(Fonts.monoBold(c));
+            label.setTextAlign(Paint.Align.CENTER);
+            label.setLetterSpacing(0.15f);
+            line.setStyle(Paint.Style.STROKE);
+            backCol = pal.back;
+            String[] spoken = {"Hours", "Minutes", "Seconds"};
+            for (int i = 0; i < 3; i++) {
+                final int u = i;
+                View v = new View(c);
+                v.setContentDescription(spoken[i]);
+                v.setFocusable(true);
+                v.setBackground(Pad.ripple(pal, null));
+                v.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View view) { onSegment(u); }
+                });
+                hit[i] = v;
+                addView(v);
             }
         }
-    }
 
-    /** A small round face of dots, for the face chip. */
-    static class FaceIcon extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float d;
-        FaceIcon(Context c) { super(c); d = c.getResources().getDisplayMetrics().density; p.setColor(WHITE); }
+        @Override public void setClickable(boolean on) {
+            if (hit == null) return; // called by the View constructor, before the fields exist
+            for (View v : hit) if (v != null) { v.setClickable(on || typing); v.setEnabled(on || typing); }
+        }
+
+        private void geometry(int w) {
+            float zRoom = 18 * dp;
+            s = Math.min(40 * dp, (w - zRoom) / (IsoPad.width("88:88:88", 1) + .6f * .866f));
+            float tw = IsoPad.width("88:88:88", s);
+            x0 = (w - tw - .6f * s * .866f - zRoom) / 2 + zRoom * .25f;
+            top = .6f * s * .5f + 6 * dp;
+            for (int i = 0; i < 3; i++) centres[i] = x0 + i * (2 * 1.45f * s + .55f * s) + 1.225f * s;
+            bounds[0] = 0;
+            bounds[1] = x0 + 2 * 1.45f * s + .15f * s;
+            bounds[2] = bounds[1] + 2 * 1.45f * s + .55f * s;
+            bounds[3] = w;
+        }
+
+        @Override protected void onMeasure(int ws, int hs) {
+            int w = MeasureSpec.getSize(ws);
+            geometry(w);
+            int h = Math.round(top + 2 * s + 38 * dp);
+            setMeasuredDimension(w, h);
+            for (View v : hit) v.measure(MeasureSpec.makeMeasureSpec(w / 3, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            geometry(r - l);
+            for (int i = 0; i < 3; i++) hit[i].layout(Math.round(bounds[i]), 0, Math.round(bounds[i + 1]), b - t);
+        }
+
         @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), cx = w / 2, u = w / 24f;
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2 * d);
-            c.drawCircle(cx, cx, 9.5f * u, p);
-            p.setStyle(Paint.Style.FILL);
-            for (int i = -1; i <= 1; i += 2) for (int j = -1; j <= 1; j += 2) c.drawCircle(cx + i * 3 * u, cx + j * 3 * u, 1.3f * u, p);
-        }
-    }
-
-    /** A bell, for the time's-up alert chip. */
-    static class BellIcon extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
-        private final RectF oval = new RectF();
-        BellIcon(Context c) {
-            super(c);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2 * c.getResources().getDisplayMetrics().density);
-            p.setStrokeCap(Paint.Cap.ROUND);
-            p.setStrokeJoin(Paint.Join.ROUND);
-            p.setColor(WHITE);
-        }
-        @Override protected void onDraw(Canvas c) {
-            float u = getWidth() / 24f;
-            path.reset();
-            path.moveTo(6 * u, 16 * u);
-            path.lineTo(6 * u, 11 * u);
-            oval.set(6 * u, 5 * u, 18 * u, 17 * u);
-            path.arcTo(oval, 180, 180);
-            path.lineTo(18 * u, 16 * u);
-            path.lineTo(19.5f * u, 18 * u);
-            path.lineTo(4.5f * u, 18 * u);
-            path.close();
-            c.drawPath(path, p);
-            oval.set(10 * u, 18.5f * u, 14 * u, 22.5f * u);
-            c.drawArc(oval, 0, 180, false, p);
-        }
-    }
-
-    /** Delete key: a tag shape with a cross. */
-    class DeleteIcon extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
-        DeleteIcon(Context c) {
-            super(c);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(1.8f * dp);
-            p.setStrokeCap(Paint.Cap.ROUND);
-            p.setStrokeJoin(Paint.Join.ROUND);
-            p.setColor(WHITE);
-        }
-        @Override protected void onDraw(Canvas c) {
-            float s = 24 * dp, x0 = (getWidth() - s) / 2, y0 = (getHeight() - s) / 2, u = s / 24f;
-            path.reset();
-            path.moveTo(x0 + 21 * u, y0 + 5 * u);
-            path.lineTo(x0 + 9 * u, y0 + 5 * u);
-            path.lineTo(x0 + 3 * u, y0 + 12 * u);
-            path.lineTo(x0 + 9 * u, y0 + 19 * u);
-            path.lineTo(x0 + 21 * u, y0 + 19 * u);
-            path.close();
-            c.drawPath(path, p);
-            c.drawLine(x0 + 12 * u, y0 + 9 * u, x0 + 18 * u, y0 + 15 * u, p);
-            c.drawLine(x0 + 18 * u, y0 + 9 * u, x0 + 12 * u, y0 + 15 * u, p);
-        }
-    }
-
-    /** Round outlined button with a circular-arrow reset icon; dims when there's nothing to reset. */
-    class ResetButton extends View {
-        private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint icon = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
-        private final RectF oval = new RectF();
-
-        ResetButton(Context c) {
-            super(c);
-            ring.setStyle(Paint.Style.STROKE);
-            ring.setStrokeWidth(dp);
-            icon.setStyle(Paint.Style.STROKE);
-            icon.setStrokeWidth(2 * dp);
-            icon.setStrokeCap(Paint.Cap.ROUND);
-            icon.setStrokeJoin(Paint.Join.ROUND);
-            setClickable(true);
-            setFocusable(true);
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight();
-            ring.setColor(BORDER);
-            icon.setColor(isEnabled() ? WHITE : OFF);
-            c.drawCircle(w / 2, h / 2, Math.min(w, h) / 2 - ring.getStrokeWidth(), ring);
-            float s = Math.min(w, h) * 0.18f; // icon radius
-            float cx = w / 2, cy = h / 2;
-            oval.set(cx - s, cy - s, cx + s, cy + s);
-            c.drawArc(oval, 200, 290, false, icon);
-            // arrow head at the arc's start (pointing back toward the top-left)
-            double a = Math.toRadians(200);
-            float ax = cx + (float) Math.cos(a) * s, ay = cy + (float) Math.sin(a) * s;
-            path.reset();
-            path.moveTo(ax - s * 0.05f, ay - s * 0.75f);
-            path.lineTo(ax, ay);
-            path.lineTo(ax + s * 0.7f, ay - s * 0.15f);
-            c.drawPath(path, icon);
+            float d = .6f * s * depth, fw = Math.max(2f, .1f * s);
+            IsoPad.wire(c, text, x0, top, s, d, fw, inks, backCol, alpha);
+            // the Z dimension: how deep the time still is
+            if (d > 1.5f * dp) {
+                float zx = x0 + IsoPad.width(text, s) + 7 * dp, zy = top;
+                float ex = zx + d * .866f, ey = zy - d * .5f;
+                line.setColor(pal.acc);
+                line.setAlpha(alpha);
+                line.setStrokeWidth(Math.max(1f, 1.2f * dp));
+                c.drawLine(zx, zy, ex, ey, line);
+                float nx = .5f * 4 * dp, ny = .866f * 4 * dp; // ticks across the dimension line
+                c.drawLine(zx - nx, zy - ny, zx + nx, zy + ny, line);
+                c.drawLine(ex - nx, ey - ny, ex + nx, ey + ny, line);
+                label.setTextSize(10 * dp);
+                label.setColor(pal.accText);
+                label.setAlpha(alpha);
+                c.drawText("Z", (zx + ex) / 2 + 8 * dp, (zy + ey) / 2 - 2 * dp, label);
+            }
+            // HR / MIN / SEC, the picked one red and underlined
+            String[] units = {"HR", "MIN", "SEC"};
+            float base = top + 2 * s + 22 * dp;
+            label.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity);
+            for (int i = 0; i < 3; i++) {
+                boolean on = i == picked;
+                label.setColor(on ? pal.accText : unitInks[i]);
+                label.setAlpha(255);
+                c.drawText(units[i], centres[i], base, label);
+                if (on) {
+                    line.setColor(pal.acc);
+                    line.setAlpha(255);
+                    line.setStrokeWidth(2 * dp);
+                    c.drawLine(centres[i] - 22 * dp, base + 9 * dp, centres[i] + 22 * dp, base + 9 * dp, line);
+                }
+            }
+            long secs = st.displaySeconds();
+            setContentDescription(null);
+            hit[0].setContentDescription("Hours, " + (typing ? text.substring(0, 2) : secs / 3600));
+            hit[1].setContentDescription("Minutes, " + (typing ? text.substring(3, 5) : secs % 3600 / 60));
+            hit[2].setContentDescription("Seconds, " + (typing ? text.substring(6, 8) : secs % 60));
         }
     }
 }

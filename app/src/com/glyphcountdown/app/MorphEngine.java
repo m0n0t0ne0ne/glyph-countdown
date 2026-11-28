@@ -9,20 +9,19 @@ package com.glyphcountdown.app;
 public final class MorphEngine {
     public static final String DEFAULT = "Default";
     /** Picker order. "Default" is the original flashing ring and 00, drawn by MatrixRenderer. */
-    public static final String[] NAMES = {DEFAULT, "Contour", "Kaleido", "Tide", "Pulse", "Totem",
-            "Lattice", "Moiré", "Weave", "Glyph", "Knot"};
+    public static final String[] NAMES = {DEFAULT, "Kaleido", "Tide", "Totem",
+            "Lattice", "Moiré", "Weave", "Glyph", "Knot", "Explode", "Ruler"};
     public static final String[] NOTES = {
             "Ring and 00, flashing",
-            "Thin outlines that stretch, pinch and re-join",
             "A turning kaleidoscope of fragments",
             "Diamond rings roll outward over a breathing square",
-            "Wavy rings ripple out from the centre",
             "Folds like origami, then opens back out",
             "Crossing waves knot a circle into a star",
             "Two drifting ring sets interfere into lace",
             "Nested squares, each ring turning the other way",
             "Crystalline fragments grow, connect and shatter",
-            "Six interlocking circles pulse and turn"};
+            "Six interlocking circles pulse and turn",
+            DraftAnims.NOTES[0], DraftAnims.NOTES[1]};
 
     private static final double TAU = Math.PI * 2;
     private static final int[][] BAYER = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
@@ -48,6 +47,7 @@ public final class MorphEngine {
 
     /** 1 where an LED is lit, 0 elsewhere, for design {@code name} at phase p. */
     public static int[] frame(String name, int n, double p) {
+        if (DraftAnims.known(name)) return DraftAnims.frame(name, n, p);   // the 2.4 drafting animations
         ledW = 2.0 / n;
         boolean thin = n == 13 && "Lattice".equals(name);   // sample 4 points so thin lines survive 13×13
         double[][] sub = thin ? new double[][]{{0.25, 0.25}, {0.75, 0.25}, {0.25, 0.75}, {0.75, 0.75}}
@@ -112,12 +112,6 @@ public final class MorphEngine {
     private static boolean eval(String name, double u, double v, double p, int r, int c) {
         double[] q;
         switch (name) {
-            case "Contour": {
-                q = fold(u, v, 'y'); u = q[0]; v = q[1];
-                double f = balls(u, v, new double[][]{{0.35 + 0.2 * S(p, 1), 0.15, 0.22, 1},
-                        {0.15, 0.4 + 0.2 * C(p, 1), 0.2, 1}, {0, 0, 0.15 + 0.1 * S(p, 2), 1}});
-                return Math.abs(f - 1) < 0.22 || Math.abs(f - 2.6) < 0.4;
-            }
             case "Kaleido": {
                 q = rot(u, v, TAU * p / 8); q = fold(q[0], q[1], 'd'); u = q[0]; v = q[1];
                 double f = balls(u, v, new double[][]{{0.55 + 0.15 * S(p, 1), 0.18 + 0.12 * C(p, 1), 0.13, 1},
@@ -129,11 +123,6 @@ public final class MorphEngine {
                 double d = Math.abs(q[0]) + Math.abs(q[1]), sq = Math.max(Math.abs(u), Math.abs(v));
                 boolean rings = mod(Math.floor((d - p * 0.6) * 4), 2) == 0 && d < 1.15;
                 return rings != (sq < 0.32 + 0.1 * S(p, 1));
-            }
-            case "Pulse": {
-                q = fold(u, v, 'y'); u = q[0]; v = q[1];
-                double rr = Math.hypot(u, v), wob = 0.06 * Math.cos(8 * Math.atan2(v, u));
-                return mod(rr + wob - p * 0.5, 0.5) < 0.14 && rr < 1;
             }
             case "Totem":
                 return totem(u, v, p);

@@ -3,7 +3,6 @@ package com.glyphcountdown.app;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
@@ -14,11 +13,11 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import com.nothing.ketchum.Common;
 
 /**
- * The glyph face is the dial. A live preview of the Glyph Matrix, in the countdown style picked in
- * Settings, sits inside a ring of 30 thirds (10 pills of 30°, 3 thirds each, as on the widgets).
- * While setting, drag round the ring to set the picked unit: the ring fills clockwise from 12 to
- * the value and a handle rides on it (red while you drag). While the timer runs the ring and the
- * face drain back toward 12, the same way the matrix on the back does.
+ * The glyph face is the dial (2.4: drawn on the Isometric Pad). A live preview of the Glyph Matrix,
+ * in the countdown style picked in Settings, is a wireframe disc whose thickness is the time left,
+ * inside a ring of 30 ticks. While setting, drag round the ring to set the picked unit: the ticks
+ * light in ink clockwise from 12 and a red handle rides on them. While the timer runs the ticks,
+ * the face and the disc's depth drain back toward 12, the same way the matrix on the back does.
  */
 public class DialView extends View {
     public interface Listener {
@@ -26,13 +25,11 @@ public class DialView extends View {
         void onUnitPicked(int unit);
     }
 
-    private static final int RED = 0xFFE8202A;
-    private final int FG, BG, GREY, TRACK, RED_TEXT;
+    private final Palette pal;
 
     private final TimerState st = TimerState.get();
-    private final Paint arc = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF oval = new RectF();
     private final int matrixSize;
 
     private Listener listener;
@@ -43,11 +40,9 @@ public class DialView extends View {
 
     public DialView(Context c) {
         super(c);
-        Palette pal = Palette.of(c);
-        FG = pal.fg; BG = pal.bg; GREY = pal.grey; RED_TEXT = pal.redText;
-        TRACK = pal.dark ? 0xFF2C3236 : 0xFFD3D7DA;
-        arc.setStyle(Paint.Style.STROKE);
-        arc.setStrokeCap(Paint.Cap.BUTT);
+        pal = Palette.of(c);
+        line.setStyle(Paint.Style.STROKE);
+        line.setStrokeCap(Paint.Cap.SQUARE);
         int n = MatrixRenderer.SIZE;
         try { if (Common.is25111p()) n = MatrixRenderer.SIZE_SMALL; } catch (Throwable ignored) {}
         matrixSize = n;
@@ -80,65 +75,76 @@ public class DialView extends View {
         int mode = st.mode;
         boolean setting = mode == TimerState.SET;
         boolean done = mode == TimerState.DONE;
-        boolean pulseOff = done && !st.blink;
+        boolean paused = mode == TimerState.PAUSE;
+        int alpha = done && !st.blink ? 0x48 : 0xFF;   // pulses with the alarm
 
-        // ---- ring of thirds
+        // ---- ring of 30 ticks, like a drafting protractor: lit ticks in ink, the rest in grid blue
         double frac;
         int lit;
-        int litColor = FG;
+        int litColor = pal.ink;
         if (typing) {
             frac = 1; lit = 30;
         } else if (setting) {
             frac = (double) st.get(unit) / TimerState.maxFor(unit);
             lit = (int) Math.round(frac * 30);
         } else if (done) {
-            frac = 1; lit = 30; litColor = RED_TEXT;
+            frac = 1; lit = 30; litColor = pal.alarm;
         } else {
             frac = st.totalMs > 0 ? (double) st.remainingNow() / st.totalMs : 0;
             lit = (int) Math.ceil(frac * 30);
-            if (mode == TimerState.PAUSE) litColor = GREY;
+            if (paused) litColor = pal.sub;
         }
-        float R = 141 * k;
-        arc.setStrokeWidth(8 * k);
-        oval.set(cx - R, cy - R, cx + R, cy + R);
-        float span = (30f - 4f) / 3f;
+        float r1 = 120 * k, r2 = 137 * k;
         for (int i = 0; i < 30; i++) {
-            int pill = i / 3, j = i % 3;
-            float a0 = pill * 36 + 3 + j * (span + 2);
+            double a = Math.toRadians(i * 12);
+            float sx = (float) Math.sin(a), sy = (float) -Math.cos(a);
             boolean on = i < lit;
-            arc.setColor(on ? (pulseOff ? (litColor & 0x00FFFFFF) | 0x5A000000 : litColor) : TRACK);
-            c.drawArc(oval, a0 - 90, span, false, arc);
+            boolean major = i % 5 == 0;
+            float in = major ? r1 - 4 * k : r1;
+            line.setColor(on ? withAlpha(litColor, alpha) : pal.back);   // unlit in back-edge blue, clear of the ruling
+            line.setStrokeWidth((on ? 2.6f : 1.4f) * k);
+            c.drawLine(cx + sx * in, cy + sy * in, cx + sx * r2, cy + sy * r2, line);
         }
 
-        // ---- the face: a live preview of the Glyph Matrix in the chosen style
-        float mr = 120 * k;
-        fill.setColor(0xFF060606);
-        c.drawCircle(cx, cy, mr, fill);
-        int n = matrixSize;
-        double[] v = face(n);
-        float pitch = 2 * mr / n, x0 = cx - mr, y0 = cy - mr, rad = pitch * 0.36f;
-        for (int r = 0; r < n; r++) {
-            for (int col = 0; col < n; col++) {
-                if (!MorphEngine.onMatrix(n, r, col)) continue;
-                double b = v[r * n + col];
-                int g = b <= 0.02 ? 0x1B : (int) Math.round(40 + 215 * Math.min(1, b));
-                fill.setColor(0xFF000000 | (g << 16) | (g << 8) | g);
-                c.drawCircle(x0 + (col + 0.5f) * pitch, y0 + (r + 0.5f) * pitch, rad, fill);
-            }
+        // ---- the face: a wireframe disc, as thick as the time left, carrying the live Glyph Matrix preview
+        float mr = 108 * k;
+        double depthFrac = typing || setting ? 1 : IsoPad.frac(st);
+        float d = (float) (12 * k * depthFrac), dx = d * .866f, dy = -d * .5f;
+        if (d > .5f) {
+            line.setColor(withAlpha(pal.back, alpha));
+            line.setStrokeWidth(Math.max(1f, 1.1f * k));
+            c.drawCircle(cx + dx, cy + dy, mr, line);
+            // the two tangents joining front and back circles
+            double ta = Math.atan2(dy, dx) + Math.PI / 2;
+            float tx = (float) Math.cos(ta) * mr, ty = (float) Math.sin(ta) * mr;
+            line.setStrokeWidth(Math.max(1f, .8f * k));
+            c.drawLine(cx + tx, cy + ty, cx + tx + dx, cy + ty + dy, line);
+            c.drawLine(cx - tx, cy - ty, cx - tx + dx, cy - ty + dy, line);
         }
+        int inkOverride = done ? (st.blink ? pal.alarm : Palette.mix(pal.alarm, pal.pad, .6f)) : paused ? pal.sub : 0;
+        Pad.matrix(c, fill, pal, face(matrixSize), matrixSize, cx, cy, mr, 1.6f * k, inkOverride);
 
-        // ---- the handle, while setting
+        // ---- the handle, while setting: a red ring that rides the ticks (filled while you drag)
         if (setting && !typing) {
             double a = frac * 2 * Math.PI;
-            float hx = cx + (float) Math.sin(a) * R, hy = cy - (float) Math.cos(a) * R;
-            float hr = (dragging ? 16 : 14) * k;
-            fill.setColor(BG);
-            c.drawCircle(hx, hy, hr, fill);
-            fill.setColor(dragging ? RED : (st.setSeconds() <= 0 ? GREY : FG));
-            c.drawCircle(hx, hy, hr - 4 * k, fill);
+            float hr = (r1 + r2) / 2;
+            float hx = cx + (float) Math.sin(a) * hr, hy = cy - (float) Math.cos(a) * hr;
+            float rad = (dragging ? 13 : 11) * k;
+            int col = st.setSeconds() <= 0 && !dragging ? pal.sub : pal.acc;
+            fill.setStyle(Paint.Style.FILL);
+            fill.setColor(dragging ? col : pal.pad);
+            c.drawCircle(hx, hy, rad, fill);
+            line.setColor(col);
+            line.setStrokeWidth(2.4f * k);
+            c.drawCircle(hx, hy, rad, line);
         }
 
         setContentDescription(describe());
+    }
+
+    private static int withAlpha(int color, int alpha) {
+        if (alpha >= 0xFF) return color;
+        return (((color >>> 24) * alpha / 0xFF) << 24) | (color & 0xFFFFFF);
     }
 
     /** One frame of the chosen countdown style, as perceived brightness 0..1 per LED. */

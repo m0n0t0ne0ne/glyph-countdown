@@ -24,6 +24,19 @@ final class IsoPad {
     }
 
     static Ink ink(boolean dark, int colour, boolean translucent, TimerState st) {
+        Ink c = base(dark, colour);
+        if (st.mode == TimerState.PAUSE) { c.ink = c.sub; c.acc = c.sub; c.back = dark ? 0xFF3A4448 : 0xFFB9C2C6; }
+        if (st.mode == TimerState.DONE) {
+            int red = dark ? 0xFFFF5A5A : 0xFFD62E2E;
+            c.ink = red; c.acc = red; c.back = dark ? 0xFF7A2A2A : 0xFFF0A3A3;
+            c.alpha = st.blink ? 0xFF : 0x48;   // pulses with the alarm
+        }
+        if (translucent) c.pad = (c.pad & 0x00FFFFFF) | 0xA0000000;
+        return c;
+    }
+
+    /** The drafting colours with no timer state: shared by the widgets and the app's screens (Palette). */
+    static Ink base(boolean dark, int colour) {
         Ink c = new Ink();
         if (colour == 0) {
             if (dark) { c.pad = 0xFF14191B; c.ink = 0xFFE9EEF0; c.grid = 0xFF24434D; c.back = 0xFF4F8797; c.acc = 0xFFFF7A52; c.sub = 0xFF8E9AA0; }
@@ -39,13 +52,6 @@ final class IsoPad {
                 c.back = WidgetColours.fromHsl(h, s, .62f); c.acc = WidgetColours.fromHsl(h, s, .40f); c.sub = 0xFF5A6468;
             }
         }
-        if (st.mode == TimerState.PAUSE) { c.ink = c.sub; c.acc = c.sub; c.back = dark ? 0xFF3A4448 : 0xFFB9C2C6; }
-        if (st.mode == TimerState.DONE) {
-            int red = dark ? 0xFFFF5A5A : 0xFFD62E2E;
-            c.ink = red; c.acc = red; c.back = dark ? 0xFF7A2A2A : 0xFFF0A3A3;
-            c.alpha = st.blink ? 0xFF : 0x48;   // pulses with the alarm
-        }
-        if (translucent) c.pad = (c.pad & 0x00FFFFFF) | 0xA0000000;
         return c;
     }
 
@@ -144,16 +150,25 @@ final class IsoPad {
 
     /** Front edges heavy in ink, back edges and the connectors between them in pale blue. */
     private static void wire(Canvas cv, String t, float x0, float y0, float s, float d, float fw, Ink c) {
+        int[] inks = new int[t.length()];
+        java.util.Arrays.fill(inks, c.ink);
+        wire(cv, t, x0, y0, s, d, fw, inks, c.back, c.alpha);
+    }
+
+    /** As above, with an ink per character (the app's timer screen greys digits not yet typed). */
+    static void wire(Canvas cv, String t, float x0, float y0, float s, float d, float fw, int[] inks, int backCol, int alpha) {
         float dx = d * .866f, dy = -d * .5f;
-        Paint back = stroke(withAlpha(c.back, c.alpha), Math.max(1f, fw * .35f));
-        Paint conn = stroke(withAlpha(c.back, c.alpha), Math.max(1f, fw * .23f));
-        Paint front = stroke(withAlpha(c.ink, c.alpha), fw);
+        Paint back = stroke(withAlpha(backCol, alpha), Math.max(1f, fw * .35f));
+        Paint conn = stroke(withAlpha(backCol, alpha), Math.max(1f, fw * .23f));
+        Paint front = stroke(withAlpha(inks[0], alpha), fw);
         front.setStrokeCap(Paint.Cap.SQUARE);
         Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
-        dot.setColor(withAlpha(c.ink, c.alpha));
         for (int pass = 0; pass < 3; pass++) {
             float x = x0;
-            for (char ch : t.toCharArray()) {
+            for (int i = 0; i < t.length(); i++) {
+                char ch = t.charAt(i);
+                front.setColor(withAlpha(inks[i], alpha));
+                dot.setColor(withAlpha(inks[i], alpha));
                 if (ch == ':') {
                     if (pass == 2) {
                         cv.drawCircle(x + .15f * s, y0 + .6f * s, fw * .8f, dot);

@@ -37,16 +37,19 @@ import java.util.List;
  * chosen animation with the chosen sound exactly as the alarm will. Changes save as they're made.
  */
 public class TimesUpActivity extends Activity {
-    private static final int RED = 0xFFE8202A;
     private static final long FRAME_MS = 40;
 
-    private int BLACK, WHITE, GREY, LIGHT, CARD, LINE, BORDER, OFF, DIVIDER, DIM, RED_TEXT;
+    private int BLACK, WHITE, GREY, LIGHT, CARD, LINE, BORDER, OFF, DIVIDER, DIM, RED_TEXT, RED;
+    private Palette pal;
     private float dp;
     private int size = MatrixRenderer.SIZE;
 
     private MatrixView preview;
     private TextView previewName, previewSound, previewMode, playButton;
-    private FlowLayout chips;
+    private LinearLayout animList;
+    private final List<MatrixView> thumbs = new java.util.ArrayList<>();
+    private final List<Pad.Radio> animRadios = new java.util.ArrayList<>();
+    private Fold animFold, soundFold;
     private final TextView[] tabs = new TextView[2];
     private LinearLayout soundList;
     private LinearLayout syncGroup;
@@ -67,6 +70,7 @@ public class TimesUpActivity extends Activity {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             preview.invalidate();
+            if (animFold != null && animFold.open) for (MatrixView t : thumbs) t.invalidate();
             handler.postDelayed(this, FRAME_MS);
         }
     };
@@ -74,9 +78,9 @@ public class TimesUpActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        Palette pal = Palette.of(this);
+        pal = Palette.of(this);
         BLACK = pal.bg; WHITE = pal.fg; GREY = pal.grey; LIGHT = pal.light; CARD = pal.card; LINE = pal.line;
-        BORDER = pal.border; OFF = pal.switchOff; DIVIDER = pal.divider; DIM = pal.dim; RED_TEXT = pal.redText;
+        BORDER = pal.border; OFF = pal.switchOff; DIVIDER = pal.divider; DIM = pal.dim; RED_TEXT = pal.redText; RED = pal.acc;
         Palette.applyBars(this, pal);
         dp = getResources().getDisplayMetrics().density;
         getWindow().setStatusBarColor(Color.TRANSPARENT);
@@ -85,7 +89,7 @@ public class TimesUpActivity extends Activity {
         alarmTab = !Sounds.SRC_NOTHING.equals(Sounds.selectedSource(this));
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BLACK);
+        root.setBackground(Pad.ground(pal, dp));
         final LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
@@ -94,18 +98,7 @@ public class TimesUpActivity extends Activity {
         final LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.VERTICAL);
         page.addView(top);
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = text("‹", 30, WHITE, Fonts.mono(this));
-        back.setGravity(Gravity.CENTER);
-        back.setContentDescription("Back");
-        back.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { finish(); }
-        });
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(44), px(44));
-        bl.leftMargin = -px(10);
-        header.addView(back, bl);
-        header.addView(text("Time's up", 28, WHITE, Fonts.doto(this)));
+        LinearLayout header = Pad.header(this, pal, "Time's up", "Back", dp);
         top.addView(header);
         top.addView(previewCard(), lp(-1, -2, 12));
 
@@ -124,16 +117,16 @@ public class TimesUpActivity extends Activity {
             }
         });
 
-        // animation
-        section(col, "ANIMATION");
-        chips = new FlowLayout(this, px(6));
-        col.addView(chips, lp(-1, -2, 10));
+        // animation and sound fold away, so the settings below show on arrival
+        animFold = new Fold(col, "Animation");
+        animList = new LinearLayout(this);
+        animList.setOrientation(LinearLayout.VERTICAL);
+        animFold.body.addView(animList, lp(-1, -2, 0));
 
-        // sound
-        section(col, "SOUND");
+        soundFold = new Fold(col, "Sound");
         LinearLayout seg = new LinearLayout(this);
         seg.setPadding(px(4), px(4), px(4), px(4));
-        seg.setBackground(pill(Color.TRANSPARENT, BORDER));
+        seg.setBackground(Pad.outlined(pal, dp, true));
         String[] labels = {"NOTHING", "ALARMS"};
         for (int i = 0; i < 2; i++) {
             final boolean isAlarm = i == 1;
@@ -150,13 +143,12 @@ public class TimesUpActivity extends Activity {
             seg.addView(t, l);
             tabs[i] = t;
         }
-        col.addView(seg, lp(-1, -2, 10));
+        soundFold.body.addView(seg, lp(-1, -2, 12));
         soundList = new LinearLayout(this);
         soundList.setOrientation(LinearLayout.VERTICAL);
-        col.addView(soundList, lp(-1, -2, 6));
+        soundFold.body.addView(soundList, lp(-1, -2, 6));
 
         // sync
-        section(col, "SYNC");
         syncGroup = new LinearLayout(this);
         syncGroup.setOrientation(LinearLayout.VERTICAL);
         col.addView(syncGroup, lp(-1, -2, 0));
@@ -170,7 +162,6 @@ public class TimesUpActivity extends Activity {
         col.addView(syncNote, lp(-1, -2, 10));
 
         // alarm
-        section(col, "ALARM");
         vibrateRow = new ToggleRow("Vibrate", Prefs.VIBRATE);
         col.addView(vibrateRow.view, lp(-1, -2, 10));
         pickupRow = new ToggleRow("Pick up to dismiss", Prefs.PICKUP_DISMISS);
@@ -182,7 +173,7 @@ public class TimesUpActivity extends Activity {
         col.addView(foot, lp(-1, -2, 24));
 
         setContentView(root);
-        renderChips();
+        renderAnims();
         renderSounds();
         refresh();
     }
@@ -192,18 +183,15 @@ public class TimesUpActivity extends Activity {
     private View previewCard() {
         LinearLayout card = new LinearLayout(this);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(px(12), px(12), px(14), px(12));
-        card.setBackground(rounded(CARD, LINE, 20));
+        card.setPadding(0, px(8), 0, px(16));
+        card.setBackground(Pad.ruled(pal, dp));
         preview = new MatrixView(this);
         preview.setContentDescription("Preview of the Glyph Matrix");
         card.addView(preview, new LinearLayout.LayoutParams(px(140), px(140)));
         LinearLayout side = new LinearLayout(this);
         side.setOrientation(LinearLayout.VERTICAL);
-        TextView label = text("PREVIEW", 10, GREY, Fonts.mono(this));
-        label.setLetterSpacing(0.18f);
-        side.addView(label);
-        previewName = text("", 22, WHITE, Fonts.doto(this));
-        side.addView(previewName, lp(-1, -2, 6));
+        previewName = text("", 18, WHITE, Fonts.monoBold(this));
+        side.addView(previewName);
         previewSound = text("", 12, LIGHT, Fonts.mono(this));
         previewSound.setSingleLine(true);
         previewSound.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -226,8 +214,8 @@ public class TimesUpActivity extends Activity {
     private View sliderCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(px(16), px(12), px(16), px(12));
-        card.setBackground(rounded(CARD, LINE, 20));
+        card.setPadding(0, px(16), 0, px(14));
+        card.setBackground(Pad.ruled(pal, dp));
         LinearLayout head = new LinearLayout(this);
         head.addView(text("Dim level", 15, WHITE, Fonts.monoBold(this)), new LinearLayout.LayoutParams(0, -2, 1));
         depthValue = text("", 15, LIGHT, Fonts.monoBold(this));
@@ -243,33 +231,64 @@ public class TimesUpActivity extends Activity {
         return card;
     }
 
-    private void renderChips() {
-        chips.removeAllViews();
+    /** The animation list, laid out like Countdown style: live preview, name and note, radio. */
+    private void renderAnims() {
+        animList.removeAllViews();
+        thumbs.clear();
+        animRadios.clear();
         String sel = Prefs.anim(this);
-        for (final String name : MorphEngine.NAMES) {
+        for (int i = 0; i < MorphEngine.NAMES.length; i++) {
+            final String name = MorphEngine.NAMES[i];
             boolean on = name.equals(sel);
-            TextView c = text(name, 13, on ? BLACK : LIGHT, Fonts.monoBold(this));
-            c.setGravity(Gravity.CENTER);
-            c.setPadding(px(14), 0, px(14), 0);
-            c.setBackground(pill(on ? WHITE : Color.TRANSPARENT, on ? WHITE : BORDER));
-            c.setContentDescription("Animation " + name + (on ? ", selected" : ""));
-            c.setOnClickListener(new View.OnClickListener() {
+            LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setMinimumHeight(px(68));
+            r.setPadding(0, px(8), 0, px(8));
+            r.setBackground(Pad.ruled(pal, dp));
+            r.setClickable(true);
+            r.setFocusable(true);
+            r.setContentDescription("Animation " + name + (on ? ", selected" : ""));
+            r.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Prefs.setAnim(TimesUpActivity.this, name);
                     clock0 = SystemClock.uptimeMillis();
-                    renderChips();
+                    String now = Prefs.anim(TimesUpActivity.this);
+                    for (int k = 0; k < animRadios.size(); k++) {
+                        boolean picked = MorphEngine.NAMES[k].equals(now);
+                        animRadios.get(k).on = picked;
+                        animRadios.get(k).invalidate();
+                        ((View) animRadios.get(k).getParent()).setContentDescription(
+                                "Animation " + MorphEngine.NAMES[k] + (picked ? ", selected" : ""));
+                    }
                     refresh();
                 }
             });
-            chips.addView(c, new ViewGroup.LayoutParams(-2, px(36)));
+            MatrixView thumb = new MatrixView(this);
+            thumb.anim = name;
+            thumbs.add(thumb);
+            r.addView(thumb, new LinearLayout.LayoutParams(px(48), px(48)));
+            LinearLayout texts = new LinearLayout(this);
+            texts.setOrientation(LinearLayout.VERTICAL);
+            texts.addView(text(name, 15, WHITE, Fonts.monoBold(this)));
+            TextView note = text(i < MorphEngine.NOTES.length ? MorphEngine.NOTES[i] : "", 12, GREY, Fonts.mono(this));
+            note.setLineSpacing(0, 1.25f);
+            texts.addView(note, lp(-1, -2, 4));
+            LinearLayout.LayoutParams xl = new LinearLayout.LayoutParams(0, -2, 1);
+            xl.leftMargin = px(16);
+            xl.rightMargin = px(12);
+            r.addView(texts, xl);
+            Pad.Radio radio = new Pad.Radio(this, pal, on);
+            animRadios.add(radio);
+            r.addView(radio, new LinearLayout.LayoutParams(px(20), px(20)));
+            animList.addView(r, new LinearLayout.LayoutParams(-1, -2));
         }
     }
 
     private void renderSounds() {
         for (int i = 0; i < 2; i++) {
             boolean on = (i == 1) == alarmTab;
-            tabs[i].setBackground(pill(on ? WHITE : Color.TRANSPARENT, 0));
-            tabs[i].setTextColor(on ? BLACK : LIGHT);
+            tabs[i].setBackground(on ? Pad.filled(pal, dp, pal.ink) : Pad.ripple(pal, null));
+            tabs[i].setTextColor(on ? pal.pad : pal.ink);
             tabs[i].setSelected(on);
         }
         soundList.removeAllViews();
@@ -293,13 +312,13 @@ public class TimesUpActivity extends Activity {
         r.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { chooseSound(item); }
         });
-        r.addView(new Radio(this, selected), new LinearLayout.LayoutParams(px(20), px(20)));
+        r.addView(new Pad.Radio(this, pal, selected), new LinearLayout.LayoutParams(px(20), px(20)));
         TextView name = text(item.title, 15, WHITE, Fonts.mono(this));
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1);
         nl.leftMargin = px(16);
         r.addView(name, nl);
         if (selected && player != null) {
-            TextView p = text("♪ PLAYING", 11, RED_TEXT, Fonts.mono(this));
+            TextView p = text("PLAYING", 11, pal.accText, Fonts.monoBold(this));
             p.setLetterSpacing(0.12f);
             r.addView(p);
         }
@@ -307,7 +326,7 @@ public class TimesUpActivity extends Activity {
         wrap.setOrientation(LinearLayout.VERTICAL);
         wrap.addView(r, new LinearLayout.LayoutParams(-1, -2));
         View line = new View(this);
-        line.setBackgroundColor(DIVIDER);
+        line.setBackgroundColor(pal.rule);
         wrap.addView(line, new LinearLayout.LayoutParams(-1, Math.max(1, px(1))));
         return wrap;
     }
@@ -327,12 +346,14 @@ public class TimesUpActivity extends Activity {
         boolean sync = Prefs.get(this, Prefs.SYNC), dim = Prefs.get(this, Prefs.DIM);
         int depth = Prefs.dimDepth(this);
         previewName.setText(anim);
+        animFold.value.setText(anim);
+        soundFold.value.setText(Sounds.selectedName(this));
         String src = Sounds.SRC_NOTHING.equals(Sounds.selectedSource(this)) ? "Nothing" : "Alarm";
         previewSound.setText(Sounds.selectedName(this) + " · " + src);
         previewMode.setText(modeLine(this));
-        playButton.setText(player != null ? "■  STOP" : "▶  PLAY");
-        playButton.setTextColor(player != null ? 0xFFFFFFFF : BLACK);
-        playButton.setBackground(pill(player != null ? RED : WHITE, 0));
+        playButton.setText(player != null ? "STOP" : "PLAY");
+        playButton.setTextColor(player != null ? pal.ink : pal.pad);
+        playButton.setBackground(player != null ? Pad.outlined(pal, dp, true) : Pad.filled(pal, dp, pal.ink));
         playButton.setContentDescription(player != null ? "Stop preview" : "Play preview with sound");
 
         syncRow.set(sync, sync ? "Stutters on every note; starts with the sound each loop." : "Off: the animation plays at its own pace.");
@@ -349,7 +370,7 @@ public class TimesUpActivity extends Activity {
         slider.enabled = !isDefault && sync && dim;
         sliderCard.setAlpha(!isDefault && !(sync && dim) ? 0.35f : 1f);
         syncNote.setText(isDefault ? "Default flashes on its own, so sync is off while it's picked."
-                : "Sync and dimming apply to all ten animations.");
+                : "Sync and dimming apply to every animation.");
         vibrateRow.set(Prefs.get(this, Prefs.VIBRATE), "Vibrate along with the alarm sound.");
         pickupRow.set(Prefs.get(this, Prefs.PICKUP_DISMISS),
                 "Picking the phone up off the table, or turning its screen on, stops the alarm.");
@@ -455,12 +476,6 @@ public class TimesUpActivity extends Activity {
 
     // ---- helpers -------------------------------------------------------------------------
 
-    private void section(LinearLayout col, String label) {
-        TextView t = text(label, 11, GREY, Fonts.mono(this));
-        t.setLetterSpacing(0.18f);
-        col.addView(t, lp(-1, -2, 24));
-    }
-
     private LinearLayout.LayoutParams lp(int w, int h, int topDp) {
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(w, h);
         l.topMargin = px(topDp);
@@ -479,27 +494,58 @@ public class TimesUpActivity extends Activity {
         return t;
     }
 
-    private GradientDrawable pill(int fill, int stroke) {
-        GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(px(999));
-        d.setColor(fill);
-        if (stroke != 0) d.setStroke(Math.max(1, px(1)), stroke);
-        return d;
+    /** A ruled header row that opens and closes the body under it; the header shows the current pick. */
+    private final class Fold {
+        final LinearLayout body;
+        final TextView value;
+        final Pad.Icon arrow;
+        final LinearLayout head;
+        final String title;
+        boolean open;
+
+        Fold(LinearLayout col, String title) {
+            this.title = title;
+            head = new LinearLayout(TimesUpActivity.this);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            head.setMinimumHeight(px(64));
+            head.setPadding(0, px(12), 0, px(12));
+            head.setBackground(Pad.ruled(pal, dp));
+            head.setClickable(true);
+            head.setFocusable(true);
+            head.addView(text(title, 15, WHITE, Fonts.monoBold(TimesUpActivity.this)));
+            value = text("", 14, GREY, Fonts.mono(TimesUpActivity.this));
+            value.setGravity(Gravity.END);
+            value.setSingleLine(true);
+            value.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(0, -2, 1);
+            vl.leftMargin = px(16);
+            vl.rightMargin = px(4);
+            head.addView(value, vl);
+            arrow = new Pad.Icon(TimesUpActivity.this, pal, Pad.Icon.CHEVRON);
+            head.addView(arrow, new LinearLayout.LayoutParams(px(24), px(24)));
+            col.addView(head, lp(-1, -2, col.getChildCount() == 0 ? 8 : 0));
+            body = new LinearLayout(TimesUpActivity.this);
+            body.setOrientation(LinearLayout.VERTICAL);
+            col.addView(body, lp(-1, -2, 0));
+            head.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { set(!open); }
+            });
+            set(false);
+        }
+
+        void set(boolean on) {
+            open = on;
+            body.setVisibility(on ? View.VISIBLE : View.GONE);
+            arrow.setRotation(on ? -90 : 90);   // the chevron points down while closed, up while open
+            head.setContentDescription(title + ", " + value.getText() + (on ? ", expanded" : ", collapsed"));
+        }
     }
 
-    private GradientDrawable rounded(int fill, int stroke, int radiusDp) {
-        GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(px(radiusDp));
-        d.setColor(fill);
-        d.setStroke(Math.max(1, px(1)), stroke);
-        return d;
-    }
-
-    /** A card with a title, a line of explanation and a red-when-on switch, saved to a pref. */
+    /** A ruled row with a title, a line of explanation and a switch, saved to a pref. */
     private final class ToggleRow {
         final LinearLayout view;
         final TextView sub;
-        final SwitchView sw;
+        final Pad.Switch sw;
         final String title;
         boolean enabled = true;
 
@@ -508,8 +554,8 @@ public class TimesUpActivity extends Activity {
             view = new LinearLayout(TimesUpActivity.this);
             view.setGravity(Gravity.CENTER_VERTICAL);
             view.setMinimumHeight(px(72));
-            view.setPadding(px(16), px(14), px(16), px(14));
-            view.setBackground(rounded(CARD, LINE, 20));
+            view.setPadding(0, px(16), 0, px(16));
+            view.setBackground(Pad.ruled(pal, dp));
             view.setClickable(true);
             view.setFocusable(true);
             LinearLayout texts = new LinearLayout(TimesUpActivity.this);
@@ -519,8 +565,8 @@ public class TimesUpActivity extends Activity {
             sub.setLineSpacing(0, 1.3f);
             texts.addView(sub, lp(-1, -2, 4));
             view.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
-            sw = new SwitchView(TimesUpActivity.this);
-            LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(px(48), px(28));
+            sw = new Pad.Switch(TimesUpActivity.this, pal, false);
+            LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(px(52), px(30));
             swl.leftMargin = px(16);
             view.addView(sw, swl);
             view.setOnClickListener(new View.OnClickListener() {
@@ -534,25 +580,10 @@ public class TimesUpActivity extends Activity {
 
         void set(boolean on, String subText) {
             sw.on = on;
+            sw.enabled = enabled;
             sw.invalidate();
             sub.setText(subText);
             view.setContentDescription(title + ", " + (on ? "on" : "off"));
-        }
-    }
-
-    /** Red-when-on switch, matching the Settings screen. */
-    private final class SwitchView extends View {
-        boolean on;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF r = new RectF();
-        SwitchView(Context c) { super(c); }
-        @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight();
-            p.setColor(on ? RED : OFF);
-            r.set(0, 0, w, h);
-            c.drawRoundRect(r, h / 2, h / 2, p);
-            p.setColor(0xFFFFFFFF);
-            c.drawCircle(on ? w - h / 2 : h / 2, h / 2, h / 2 - h * 0.14f, p);
         }
     }
 
@@ -567,18 +598,24 @@ public class TimesUpActivity extends Activity {
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), knob = 11 * dp, x0 = knob, x1 = w - knob, cy = h / 2;
             float x = x0 + (x1 - x0) * value / 100f;
-            p.setStrokeCap(Paint.Cap.ROUND);
-            p.setStrokeWidth(4 * dp);
-            p.setColor(OFF);
+            // a drafting scale: hairline rule with a tick every 10%, red up to the knob
+            p.setStrokeCap(Paint.Cap.BUTT);
+            p.setStrokeWidth(Math.max(1, dp));
+            p.setColor(pal.ink);
             c.drawLine(x0, cy, x1, cy, p);
+            for (int i = 0; i <= 10; i++) {
+                float tx = x0 + (x1 - x0) * i / 10f, th = (i % 5 == 0 ? 7 : 4) * dp;
+                c.drawLine(tx, cy, tx, cy + th, p);
+            }
+            p.setStrokeWidth(3 * dp);
             p.setColor(RED);
             c.drawLine(x0, cy, x, cy, p);
-            p.setColor(0xFFFFFFFF);
-            c.drawCircle(x, cy, knob, p);
-            p.setColor(BORDER);
+            p.setColor(pal.pad);
+            c.drawCircle(x, cy, knob - 2 * dp, p);
+            p.setColor(RED);
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(1 * dp);
-            c.drawCircle(x, cy, knob, p);
+            p.setStrokeWidth(2.2f * dp);
+            c.drawCircle(x, cy, knob - 2 * dp, p);
             p.setStyle(Paint.Style.FILL);
         }
 
@@ -600,45 +637,20 @@ public class TimesUpActivity extends Activity {
         }
     }
 
-    /** Ring with a red centre dot when selected. */
-    private final class Radio extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final boolean on;
-        Radio(Context c, boolean on) { super(c); this.on = on; }
-        @Override protected void onDraw(Canvas c) {
-            float cx = getWidth() / 2f, cy = getHeight() / 2f;
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2 * dp);
-            p.setColor(on ? RED : DIM);
-            c.drawCircle(cx, cy, Math.min(cx, cy) - dp, p);
-            if (on) {
-                p.setStyle(Paint.Style.FILL);
-                c.drawCircle(cx, cy, 5 * dp, p);
-            }
-        }
-    }
-
     /** The Glyph Matrix as it looks on the back of the phone, LED brightness included. */
     private final class MatrixView extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         MatrixView(Context c) { super(c); }
+        String anim;   // set: a thumbnail of that animation at its own pace; null: the main preview
+
         @Override protected void onDraw(Canvas cv) {
             float w = getWidth(), h = getHeight(), d = Math.min(w, h);
-            p.setColor(0xFF000000);
-            cv.drawCircle(w / 2, h / 2, d / 2, p);
             int n = size;
-            int[] px = previewFrame();
-            float cell = d * 0.9f / n, x0 = (w - cell * n) / 2, y0 = (h - cell * n) / 2, rad = cell * 0.36f;
-            for (int r = 0; r < n; r++) {
-                for (int c = 0; c < n; c++) {
-                    if (!MorphEngine.onMatrix(n, r, c)) continue;
-                    int v = px[r * n + c];
-                    // show perceived brightness, as the eye sees the LED
-                    int g = v == 0 ? 0x1C : Math.max(0x24, (int) Math.round(255 * SoundSync.fromLed(v)));
-                    p.setColor(0xFF000000 | (g << 16) | (g << 8) | g);
-                    cv.drawCircle(x0 + (c + 0.5f) * cell, y0 + (r + 0.5f) * cell, rad, p);
-                }
-            }
+            int[] px = anim == null ? previewFrame()
+                    : SoundSync.frame(anim, n, null, false, false, 0, 0, 0, SystemClock.uptimeMillis() - clock0);
+            double[] v = new double[px.length];
+            for (int i = 0; i < px.length; i++) v[i] = px[i] == 0 ? 0 : SoundSync.fromLed(px[i]); // perceived brightness
+            Pad.matrix(cv, p, pal, v, n, w / 2, h / 2, d / 2 - dp, Math.max(1f, 1.2f * dp), 0);
         }
     }
 

@@ -1,4 +1,5 @@
-"""Draws the Parallax app icon: half a solid disc beside half a disc of matrix dots, a step out of line.
+"""Draws the Parallax app icon (2.4): an isometric wireframe cube, front edges heavy and the hidden
+edges dashed, as on the drafting pad the app and widgets are drawn on. Monochrome, in Nothing's style.
 Writes the adaptive-icon layers (light and dark foreground, monochrome for themed icons) and the
 legacy launcher PNG. Run from the repository root: python3 tools/make_icon.py"""
 import math
@@ -9,38 +10,26 @@ FG = 432        # adaptive layer, 108 dp at xxxhdpi
 LEGACY = 192    # mipmap-xxxhdpi launcher icon
 
 # design grid: the 72 dp visible area of the adaptive icon (the 108 dp layer adds 18 dp all round)
-R = 22.0        # disc radius
-STEP = 3.0      # how far each half is pushed out of line (up-left / down-right)
-N = 13          # matrix size, like the Phone (4a) Pro
-DOT = 0.36      # dot radius as a share of the pitch
+C = 36.0        # centre
+S = 13.0        # half the cube's edge, in grid units
+FRONT = 2.6     # stroke of the visible edges
+HIDDEN = 1.1    # stroke of the three hidden edges, drawn dashed
+DASH = 2.0      # dash and gap length of the hidden edges
+
+
+def iso(x, y, z):
+    return C + (x - z) * 0.866 * S, C + (x + z) * 0.5 * S - y * S
 
 
 def shapes():
-    """The solid half (as a polygon) and the dots, centred by ink in the 72 grid."""
-    pitch = 2 * R / N
-    mid = (N - 1) / 2
-    reach = N / 2 + 0.1
-    dots = []
-    for r in range(N):
-        for c in range(N):
-            dr, dc = r - mid, c - mid
-            if dr * dr + dc * dc > reach * reach or dc <= 0:
-                continue
-            dots.append((dc * pitch + STEP / 2, dr * pitch + STEP))
-    half = [(-0.0 - STEP / 2 + R * math.cos(a), -STEP + R * math.sin(a))
-            for a in [math.pi / 2 + math.pi * i / 180 for i in range(0, 181)]]
-    # centre by ink: the solid half weighs its area, each dot its own area
-    half_area = math.pi * R * R / 2
-    half_cx = -STEP / 2 - 4 * R / (3 * math.pi)
-    half_cy = -STEP
-    dot_area = math.pi * (pitch * DOT) ** 2
-    ax = half_area * half_cx + sum(x for x, _ in dots) * dot_area
-    ay = half_area * half_cy + sum(y for _, y in dots) * dot_area
-    total = half_area + dot_area * len(dots)
-    ox, oy = 36 - ax / total, 35.5 - ay / total
-    half = [(x + ox, y + oy) for x, y in half]
-    dots = [(x + ox, y + oy) for x, y in dots]
-    return half, dots, pitch * DOT
+    """The cube's twelve edges as (start, end, hidden). The corner furthest back is (-1, -1, -1)."""
+    corners = [(a, b, c) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]
+    edges = []
+    for p in corners:
+        for q in corners:
+            if p < q and sum(u != v for u, v in zip(p, q)) == 1:
+                edges.append((iso(*p), iso(*q), (-1, -1, -1) in (p, q)))
+    return edges
 
 
 def draw(size, grid_offset, grid_scale, ink, bg=None, circle_mask=False):
@@ -49,11 +38,24 @@ def draw(size, grid_offset, grid_scale, ink, bg=None, circle_mask=False):
     d = ImageDraw.Draw(img)
     k = SS * grid_scale
     o = grid_offset
-    half, dots, rd = shapes()
-    d.polygon([((x + o) * k, (y + o) * k) for x, y in half], fill=ink)
-    for x, y in dots:
-        cx, cy, r = (x + o) * k, (y + o) * k, rd * k
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ink)
+    def seg(x1, y1, x2, y2, w):
+        # a line with round ends, in grid units
+        p1, p2, r = ((x1 + o) * k, (y1 + o) * k), ((x2 + o) * k, (y2 + o) * k), w * k / 2
+        d.line([p1, p2], fill=ink, width=max(1, round(w * k)))
+        for cx, cy in (p1, p2):
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ink)
+
+    for (x1, y1), (x2, y2), hidden in shapes():
+        if not hidden:
+            seg(x1, y1, x2, y2, FRONT)
+            continue
+        length = math.hypot(x2 - x1, y2 - y1)
+        t = 0.0
+        while t < length:
+            e = min(length, t + DASH)
+            seg(x1 + (x2 - x1) * t / length, y1 + (y2 - y1) * t / length,
+                x1 + (x2 - x1) * e / length, y1 + (y2 - y1) * e / length, HIDDEN)
+            t += 2 * DASH
     if circle_mask:
         mask = Image.new("L", (big, big), 0)
         ImageDraw.Draw(mask).ellipse([0, 0, big - 1, big - 1], fill=255)

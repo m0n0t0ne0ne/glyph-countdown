@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/icon-light.png">
-    <img src="docs/icon.png" width="88" alt="Parallax icon: half a solid disc beside half a disc of matrix dots, a step out of line">
+    <img src="docs/icon.png" width="88" alt="Parallax icon: an isometric wireframe cube with its hidden edges dashed">
   </picture>
 </p>
 
@@ -33,25 +33,25 @@
 
 - **Pick up to dismiss:** picking the phone up off the table, or turning its screen on (power button, tap or raise to wake), stops the alarm. Knocks, the alarm's own vibration and a loud speaker shake the phone but don't tilt it, so they don't count. If the alarm starts in a pocket, walking about doesn't stop it: take the phone out and wake the screen. On by default.
 - **Flip to start:** lay the phone face down with the app open. Always on.
-- **Countdown styles:** keep the draining ring, or pick one of ten, each with a live preview: Pie (numbers cut out of it), Iris, Tide, Spokes, Ticks, Orbit, Big, Spiral, Radar and Rings.
+- **Countdown styles:** keep the draining ring, or pick one of nine, each with a live preview: Pie (numbers cut out of it), Iris, Tide, Spokes, Ticks, Radar, and the drafting styles Protractor, Depth and Plan.
 - **Lit only where you can see it:** no pocket mode to set. The phone works out where it is from its motion and proximity sensors.
   - **Lit:** face down on a table (even with the app open), in your hand with the screen off (even with your palm over the screen), and through the whole alarm, however loud or buzzing. There's no dark gap as you lay it down or pick it up.
   - **Dark:** while you use the screen, in a pocket or bag (sitting or walking), and face up on a table. A table is the only place a phone lies flat and perfectly still, so a pocket is never mistaken for one.
   - **Only when screen is off** (on by default) can be switched off to keep the matrix lit while you use the screen.
-- **Time's up page:** everything that happens when the timer ends, with a pinned preview that plays your choices with the real sound.
-  - **Animation:** the flashing ring, or one of ten: Contour, Kaleido, Tide, Pulse, Totem, Lattice, Moiré, Weave, Glyph and Knot.
+- **Time's up page:** everything that happens when the timer ends, with a pinned preview that plays your choices with the real sound. Animation and Sound fold open when you want them.
+  - **Animation:** each with a live preview: the flashing ring, or one of ten: Kaleido, Tide, Totem, Lattice, Moiré, Weave, Glyph, Knot, and the drafting animations Explode and Ruler.
   - **Sound:** your phone's Nothing sounds or its alarm sounds.
   - **Sync with alarm sound:** the animation stutters on every note, snapping back, holding, then carrying on.
   - **Dim with notes**, with a **Dim level** slider; **Vibrate**; **Pick up to dismiss**.
 - **Both matrix sizes:** on the Phone (3)'s 25 × 25 matrix, H:MM from an hour up, then MM:SS. On the Phone (4a) Pro's 13 × 13 matrix, one number: hours, minutes, or seconds in the last minute.
 - **Widgets:** a 2×2, a 2×1 and a round 1×1. Drawn like an engineering sketch: the time in fine line lettering as a wireframe solid on an isometric grid, whose depth is the time left, so the digits flatten as the countdown runs. The 2×2 measures the depth with a red dimension line and lists the time left and set. They tick every second, pulse red at time's up, and start the time you last set. Tap the time to start or pause. Pick the drawing colour from your wallpaper, and optionally a translucent background.
-- **Light and dark:** the app and widgets follow the phone or a theme you pick. On a Nothing phone the app uses the NDot font already on the phone.
+- **One drawing, app and widgets:** the app is drawn like the widgets, on the same isometric drafting pad. The Glyph Matrix preview is a wireframe disc you drag round to set the time, and the time under it is the widgets' extruded lettering. Light and dark follow the phone or a theme you pick, and the widget colour from your wallpaper tints the app too.
 - **TalkBack:** the face announces the time and can be adjusted by swiping up or down.
 
 More pictures of each feature are on the [website](https://m0n0t0ne0ne.github.io/glyph-countdown/).
 
 <p align="center">
-  <img src="docs/design/times-up-page.png" width="820" alt="The Time's up page: a pinned preview with play button, animation chips, sound lists, sync, dimming, vibrate and Pick up to dismiss, beside the Settings screen">
+  <img src="docs/design/times-up-page.png" width="820" alt="The Time's up page: a pinned preview with play button, animation and sound lists, sync, dimming, vibrate and Pick up to dismiss, beside the Settings screen">
 </p>
 
 ## Install
@@ -104,8 +104,8 @@ The app has no internet permission, so it can't go online. No account, no analyt
 | `app/src/…/Placement.java` | Works out where the phone is (table, hand, pocket) to light or darken the matrix |
 | `app/src/…/PickupDetector.java` | Pick up to dismiss the alarm |
 | `app/src/…/MatrixRenderer.java` | Draws frames for the Glyph Matrix (25 × 25 and 13 × 13) |
-| `app/src/…/CountdownStyles.java`, `CountdownStyleActivity.java` | The ten countdown styles and their picker |
-| `app/src/…/MorphEngine.java` | The ten time's-up animations, for both matrix sizes |
+| `app/src/…/CountdownStyles.java`, `CountdownStyleActivity.java` | The countdown styles and their picker (the 2.4 drafting styles are in `DraftStyles.java`) |
+| `app/src/…/MorphEngine.java` | The time's-up animations, for both matrix sizes (the 2.4 drafting ones are in `DraftAnims.java`) |
 | `app/src/…/SoundSync.java` | Reads the alarm sound's notes; stutter, dimming and the time's-up frame |
 | `app/src/…/TimesUpActivity.java` | The Time's up page with its live preview |
 | `app/src/…/Sounds.java` | The phone's alarm and notification sound lists |

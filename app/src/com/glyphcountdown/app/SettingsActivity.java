@@ -18,11 +18,11 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Time's up (opens its own page), Glyph Matrix behaviour, theme and widget translucency. */
+/** Time's up (opens its own page), Glyph Matrix behaviour, theme and widget translucency. Drawn on the pad (2.4). */
 public class SettingsActivity extends Activity {
     // set from Palette in onCreate: BLACK is the background role, WHITE the foreground role
     private static int BLACK, WHITE, GREY, LIGHT, CARD, LINE, OFF, BORDER;
-    private static final int RED = 0xFFE8202A;
+    private Palette pal;
 
     private float dp;
     private TextView themeSub, timesUpValue, styleValue, colourValue;
@@ -31,7 +31,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        Palette pal = Palette.of(this);
+        pal = Palette.of(this);
         BLACK = pal.bg; WHITE = pal.fg; GREY = pal.grey; LIGHT = pal.light; CARD = pal.card;
         LINE = pal.line; OFF = pal.switchOff; BORDER = pal.border;
         Palette.applyBars(this, pal);
@@ -40,7 +40,7 @@ public class SettingsActivity extends Activity {
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BLACK);
+        root.setBackground(Pad.ground(pal, dp));
         ScrollView scroll = new ScrollView(this);
         final LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -54,21 +54,10 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = text("‹", 30, WHITE, Fonts.mono(this));
-        back.setGravity(Gravity.CENTER);
-        back.setContentDescription("Back to timer");
-        back.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { finish(); }
-        });
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(44), px(44));
-        bl.leftMargin = -px(10);
-        header.addView(back, bl);
-        header.addView(text("Settings", 28, WHITE, Fonts.doto(this)));
+        LinearLayout header = Pad.header(this, pal, "Settings", "Back to timer", dp);
         col.addView(header);
 
-        section(col, "APPEARANCE");
+        gap(col);
         LinearLayout theme = card();
         theme.setOrientation(LinearLayout.VERTICAL);
         theme.addView(text("Theme", 15, WHITE, Fonts.monoBold(this)));
@@ -79,23 +68,17 @@ public class SettingsActivity extends Activity {
         theme.addView(themeSub, tsl);
         LinearLayout seg = new LinearLayout(this);
         seg.setPadding(px(4), px(4), px(4), px(4));
-        GradientDrawable segBg = new GradientDrawable();
-        segBg.setCornerRadius(px(999));
-        segBg.setStroke(Math.max(1, px(1)), BORDER);
-        seg.setBackground(segBg);
+        seg.setBackground(Pad.outlined(pal, dp, true));
         String current = Palette.choice(this);
         String[][] opts = {{Palette.PHONE, "PHONE", "Follow phone"}, {Palette.LIGHT, "LIGHT", "Light"}, {Palette.DARK, "DARK", "Dark"}};
         for (int i = 0; i < opts.length; i++) {
             final String value = opts[i][0];
             boolean sel = value.equals(current);
-            TextView b = text(opts[i][1], 13, sel ? BLACK : LIGHT, Fonts.monoBold(this));
+            TextView b = text(opts[i][1], 13, sel ? pal.pad : pal.ink, Fonts.monoBold(this));
             b.setLetterSpacing(0.15f);
             b.setGravity(Gravity.CENTER);
             b.setContentDescription("Theme: " + opts[i][2] + (sel ? ", selected" : ""));
-            GradientDrawable pill = new GradientDrawable();
-            pill.setCornerRadius(px(999));
-            pill.setColor(sel ? WHITE : Color.TRANSPARENT);
-            b.setBackground(pill);
+            b.setBackground(sel ? Pad.filled(pal, dp, pal.ink) : Pad.ripple(pal, null));
             b.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     if (value.equals(Palette.choice(SettingsActivity.this))) return;
@@ -113,7 +96,7 @@ public class SettingsActivity extends Activity {
         theme.addView(seg, sgl);
         col.addView(theme, rowLp());
 
-        section(col, "TIME'S UP");
+        gap(col);
         LinearLayout tu = card();
         tu.setGravity(Gravity.CENTER_VERTICAL);
         tu.setClickable(true);
@@ -132,10 +115,10 @@ public class SettingsActivity extends Activity {
         tvl.topMargin = px(4);
         tt.addView(timesUpValue, tvl);
         tu.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
-        tu.addView(text("›", 22, GREY, Fonts.mono(this)));
+        tu.addView(new Pad.Icon(this, pal, Pad.Icon.CHEVRON), new LinearLayout.LayoutParams(px(24), px(24)));
         col.addView(tu, rowLp());
 
-        section(col, "GLYPH MATRIX");
+        gap(col);
         LinearLayout cs = card();
         cs.setGravity(Gravity.CENTER_VERTICAL);
         cs.setClickable(true);
@@ -153,12 +136,12 @@ public class SettingsActivity extends Activity {
         cvl.topMargin = px(4);
         ct.addView(styleValue, cvl);
         cs.addView(ct, new LinearLayout.LayoutParams(0, -2, 1));
-        cs.addView(text("›", 22, GREY, Fonts.mono(this)));
+        cs.addView(new Pad.Icon(this, pal, Pad.Icon.CHEVRON), new LinearLayout.LayoutParams(px(24), px(24)));
         col.addView(cs, rowLp());
         col.addView(toggle(Prefs.SCREEN_OFF_ONLY, "Only when screen is off",
                 "Dark while the screen is on. In a pocket, a bag or face-up on a table it's always dark, by itself."), rowLp());
 
-        section(col, "WIDGETS");
+        gap(col);
         LinearLayout wc = card();
         wc.setGravity(Gravity.CENTER_VERTICAL);
         wc.setClickable(true);
@@ -187,7 +170,7 @@ public class SettingsActivity extends Activity {
         cvl2.leftMargin = px(8);
         cvl2.rightMargin = px(10);
         wc.addView(colourValue, cvl2);
-        wc.addView(text("›", 22, GREY, Fonts.mono(this)));
+        wc.addView(new Pad.Icon(this, pal, Pad.Icon.CHEVRON), new LinearLayout.LayoutParams(px(24), px(24)));
         colourRow = wc;
         col.addView(wc, rowLp());
         col.addView(toggle(Prefs.TRANSLUCENT, "Translucent background",
@@ -200,6 +183,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (pal.stale(this)) { recreate(); return; } // a new widget colour retints the app too
         String ch = Palette.choice(this);
         themeSub.setText(Palette.PHONE.equals(ch)
                 ? "For the app and widgets. Following your phone (Display › Appearance): "
@@ -212,7 +196,7 @@ public class SettingsActivity extends Activity {
         colourValue.setText(wname.toUpperCase());
         GradientDrawable dot = new GradientDrawable();
         dot.setShape(GradientDrawable.OVAL);
-        dot.setColor(wcol == 0 ? 0xFF7FB3C4 : WidgetColours.lit(wcol, Palette.isDark(this)));
+        dot.setColor(wcol == 0 ? pal.back : WidgetColours.lit(wcol, Palette.isDark(this)));
         dot.setStroke(Math.max(1, px(1)), LINE);
         colourDot.setBackground(dot);
         colourRow.setContentDescription("Widget colour: " + wname + ". Change");
@@ -220,29 +204,22 @@ public class SettingsActivity extends Activity {
         ((View) styleValue.getParent().getParent()).setContentDescription("Countdown style: " + Prefs.style(this));
     }
 
-    private void section(LinearLayout col, String label) {
-        TextView t = text(label, 11, GREY, Fonts.mono(this));
-        t.setLetterSpacing(0.18f);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = px(28);
-        col.addView(t, lp);
+    /** Space between groups where a section label would only repeat the row's own title. */
+    private void gap(LinearLayout col) {
+        col.addView(new View(this), new LinearLayout.LayoutParams(1, px(16)));
     }
 
     private LinearLayout.LayoutParams rowLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = px(10);
         return lp;
     }
 
+    /** A ruled row of the drawing: no box, a hairline underneath. */
     private LinearLayout card() {
         LinearLayout l = new LinearLayout(this);
         l.setMinimumHeight(px(64));
-        l.setPadding(px(16), px(14), px(16), px(14));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(px(20));
-        bg.setColor(CARD);
-        bg.setStroke(Math.max(1, px(1)), LINE);
-        l.setBackground(bg);
+        l.setPadding(0, px(16), 0, px(16));
+        l.setBackground(Pad.ruled(pal, dp));
         return l;
     }
 
@@ -261,8 +238,8 @@ public class SettingsActivity extends Activity {
         sl.topMargin = px(4);
         texts.addView(s, sl);
         row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
-        final Switch sw = new Switch(this, Prefs.get(this, key));
-        LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(px(48), px(28));
+        final Pad.Switch sw = new Pad.Switch(this, pal, Prefs.get(this, key));
+        LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(px(52), px(30));
         swl.leftMargin = px(16);
         row.addView(sw, swl);
         final String label = title;
@@ -291,20 +268,4 @@ public class SettingsActivity extends Activity {
         return t;
     }
 
-    /** Red-when-on switch drawn to match the mockup. */
-    static class Switch extends View {
-        boolean on;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF r = new RectF();
-        Switch(android.content.Context c, boolean on) { super(c); this.on = on; }
-        @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight();
-            p.setColor(on ? RED : OFF);
-            r.set(0, 0, w, h);
-            c.drawRoundRect(r, h / 2, h / 2, p);
-            p.setColor(0xFFFFFFFF); // knob stays white in both themes
-            float kr = h / 2 - h * 0.14f;
-            c.drawCircle(on ? w - h / 2 : h / 2, h / 2, kr, p);
-        }
-    }
 }

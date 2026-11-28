@@ -36,7 +36,7 @@ More customisation than Nothing's own Glyph counter: choice of countdown faces f
 ## Brand Commitments
 
 - Name: Parallax. Unofficial app, not affiliated with Nothing; it must not imitate Nothing's branding.
-- App icon: "half and half": a solid half-disc beside a half-disc of 13×13 matrix dots, static and monochrome.
+- App icon (since 2.4): "Cube": an isometric wireframe cube, front edges heavy and the hidden edges dashed, static and monochrome in Nothing's style. Drawn by tools/make_icon.py.
 
 ## Evidence on Hand
 

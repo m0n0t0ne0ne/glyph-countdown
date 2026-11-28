@@ -6,27 +6,59 @@ import android.content.res.Configuration;
 import android.view.WindowInsetsController;
 
 /**
- * App colours for the chosen theme. Settings › Theme picks Phone (follow the phone's
- * Display › Appearance), Light or Dark; the choice applies to the app's screens and the widgets.
+ * App colours for the chosen theme (2.4): the widgets' Isometric Pad drafting colours, retinted from
+ * the colour picked in Settings › Widget colour, so the app and the widgets are one drawing.
+ * Settings › Theme picks Phone (follow the phone's Display › Appearance), Light or Dark.
+ *
+ * Drafting roles: pad (the page), ink (lettering and front edges), grid (the isometric ruling),
+ * back (back edges, section labels), acc (the drafting red: picked unit, handle, dimension),
+ * sub (secondary text), alarm (time's up and errors, always red whatever the widget colour).
+ * The older role names (bg, fg, grey, ...) map onto these so every screen shares one set.
  */
 final class Palette {
     static final String PHONE = "phone", LIGHT = "light", DARK = "dark";
     private static final String KEY = "theme";
 
     final boolean dark;
+    final int colour;
+    final int pad, ink, grid, back, acc, accText, sub, faint, rule, press, alarm;
     final int bg, fg, grey, light, dim, border, card, line, divider, unlit, ring, switchOff, redText;
 
-    private Palette(boolean dark) {
+    private Palette(boolean dark, int colour) {
         this.dark = dark;
-        if (dark) {
-            bg = 0xFF000000; fg = 0xFFFFFFFF; grey = 0xFF8A8A8A; light = 0xFFBDBDBD; dim = 0xFF5A5A5A;
-            border = 0xFF333333; card = 0xFF0A0A0A; line = 0xFF262626; divider = 0xFF1F1F1F;
-            unlit = 0xFF2E2E2E; ring = 0xFF444444; switchOff = 0xFF333333; redText = 0xFFFF4A4A;
-        } else {
-            bg = 0xFFF2F3F4; fg = 0xFF181C1E; grey = 0xFF5E6468; light = 0xFF3E4448; dim = 0xFF9AA0A4;
-            border = 0xFFCDD1D4; card = 0xFFFFFFFF; line = 0xFFDADDE0; divider = 0xFFE3E5E7;
-            unlit = 0xFFCDD1D4; ring = 0xFFB8BDC1; switchOff = 0xFFC3C8CC; redText = 0xFFD71921;
-        }
+        this.colour = colour;
+        IsoPad.Ink c = IsoPad.base(dark, colour);
+        pad = c.pad; ink = c.ink; grid = c.grid; back = c.back; acc = c.acc;
+        sub = dark ? 0xFFA3ADB2 : 0xFF4E585C;                 // 4.5:1 or better on the pad
+        faint = mix(ink, pad, dark ? .62f : .66f);            // digits not typed yet, disabled labels
+        rule = mix(ink, pad, .35f);                           // hairlines between rows
+        press = (grid & 0x00FFFFFF) | 0x66000000;
+        alarm = dark ? 0xFFFF5A5A : 0xFFD62E2E;
+        int t = acc;                                          // the red as small text: step toward ink to 4.5:1
+        for (int i = 1; i <= 10 && contrast(t, pad) < 4.5; i++) t = mix(acc, ink, i / 10f);
+        accText = t;
+        bg = pad; fg = ink; grey = sub; light = sub; dim = faint; border = ink; card = pad;
+        line = rule; divider = rule; unlit = grid; ring = back; switchOff = faint; redText = alarm;
+    }
+
+    /** WCAG contrast ratio of two opaque colours. */
+    static double contrast(int a, int b) {
+        double la = lum(a), lb = lum(b);
+        return (Math.max(la, lb) + .05) / (Math.min(la, lb) + .05);
+    }
+
+    private static double lum(int c) {
+        double[] v = {((c >> 16) & 0xFF) / 255.0, ((c >> 8) & 0xFF) / 255.0, (c & 0xFF) / 255.0};
+        for (int i = 0; i < 3; i++) v[i] = v[i] <= .03928 ? v[i] / 12.92 : Math.pow((v[i] + .055) / 1.055, 2.4);
+        return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+    }
+
+    /** a toward b by t (0 = a, 1 = b), opaque. */
+    static int mix(int a, int b, float t) {
+        int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
+        int g = Math.round(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);
+        int bl = Math.round((a & 0xFF) * (1 - t) + (b & 0xFF) * t);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 
     /** "phone", "light" or "dark". */
@@ -50,7 +82,10 @@ final class Palette {
         return phoneIsDark(c);
     }
 
-    static Palette of(Context c) { return new Palette(isDark(c)); }
+    static Palette of(Context c) { return new Palette(isDark(c), Prefs.widgetColour(c)); }
+
+    /** True when the theme or the widget colour changed since this palette was made: redraw the screen. */
+    boolean stale(Context c) { return isDark(c) != dark || Prefs.widgetColour(c) != colour; }
 
     /** Dark status and navigation bar icons on the light theme. */
     static void applyBars(Activity a, Palette p) {

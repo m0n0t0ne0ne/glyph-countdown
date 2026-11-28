@@ -9,12 +9,13 @@ Parallax (formerly Glyph Countdown) is an Android countdown timer for the Nothin
 - **Repository:** `m0n0t0ne0ne/glyph-countdown`, default branch `main`. Use this repo, not the old `miesesk` one.
 - **Website:** https://m0n0t0ne0ne.github.io/glyph-countdown/, served by GitHub Pages from `/docs` on `main`.
 - **Releases:** https://github.com/m0n0t0ne0ne/glyph-countdown/releases/latest. The APK is named `Parallax-<version>.apk` (`GlyphCountdown-…` up to 1.5.2).
-- **Current release:** **2.3** (versionCode 24): Isometric Pad widgets: the time as a hairline wireframe solid on an isometric grid, depth = time left (designed with the Impeccable skill; direction contract in `.impeccable/surfaces/`).
+- **Current release:** **2.4** (versionCode 25): the app's screens redrawn on the widgets' Isometric Pad (Matrix Dial timer screen, ruled settings), retinted by the widget colour (designed with the Impeccable skill; direction contracts in `.impeccable/surfaces/`, system in `DESIGN.md`).
 - **Stack:** plain Java, with no Gradle and no Android Studio. `setup-deps.sh` downloads pinned build tools into `deps/`, and `build.sh` builds `out/Parallax.apk`. Nothing's Glyph Matrix SDK is downloaded at build time and is never committed, because its licence forbids redistributing it.
 - **Signing certificate SHA-256:** `a22a650d43425496555e814f387403d5d5b95fe1cd9e70519c030388654439e7`. The real key lives only in the repo's GitHub secrets. Never create or commit a `release.jks`.
 
 | Version | Change |
 | --- | --- |
+| 2.4 | App redrawn as the Isometric Pad (`Pad.java` kit, `Palette` retinted from the widget colour); Matrix Dial timer screen; Time's up folds Animation and Sound, animations listed with live previews; new matrix styles Protractor, Depth, Plan and animations Explode, Ruler; removed styles Orbit, Big, Spiral, Rings and animations Contour, Pulse; new Cube app icon |
 | 2.3 | Isometric Pad widgets (`IsoPad.java`); Widget colour retints the drawing; 2×2 / 2×1 tap zones: time toggles, the rest opens the app |
 | 2.2.1 | Widget colour reads the wallpaper colours from `WallpaperColors.toString()` (`getMainColors()` is a blocked hidden API) |
 | 2.2 | Widget colour picker from the wallpaper; larger, spread 2×2 digits; no Reset chip |
@@ -120,10 +121,12 @@ All app code is in `app/src/com/glyphcountdown/app/`. These are the files most c
 | `Placement.java` | Works out where the phone is (table down/up, hand, covered). Plain Java, testable off the phone |
 | `PickupDetector.java` | Tilt-based pick up to dismiss. Plain Java |
 | `MainActivity.java` | Timer screen (2.0): big HR / MIN / SEC chip (tap a unit to pick it, tap again to type, Google Clock-style, digits fill from the right), the chip row (face, alert, settings), the keypad, the 00 button, and flip to start (500 ms face down, sends `EXTRA_FLIPPED`) |
-| `DialView.java` | The face as the dial (2.0): live Glyph Matrix preview in the chosen style inside a ring of 30 thirds; drag to set the picked unit |
-| `Palette.java` | Light and dark theme colours |
+| `DialView.java` | The face as the dial: live Glyph Matrix preview drawn as a wireframe disc (depth = time left) inside a ring of 30 ticks; drag to set the picked unit |
+| `Palette.java` | Drafting colours (pad, ink, grid, back, acc) for light and dark, retinted from the widget colour |
+| `Pad.java` | Drafting kit for the app's screens: isometric ground, buttons, ruled rows, section labels, switch, radio, drawn icons, matrix as ink dots |
 | `MatrixRenderer.java` | 25 × 25 and 13 × 13 frames. No Android code, so it runs on a desktop JVM |
 | `MorphEngine.java`, `SoundSync.java` | Time's-up animations and stutter sync to the alarm sound |
+| `DraftStyles.java`, `DraftAnims.java` | The 2.4 drafting matrix designs (countdown: Protractor, Depth, Plan; time's up: Explode, Ruler), picked from 36 explored; listed through `CountdownStyles` / `MorphEngine` |
 | `TimesUpActivity.java`, `Prefs.java` | Time's up page and saved switches (all on by default except translucent widgets) |
 | `Widget*.java`, `WidgetRenderer.java`, `IsoPad.java` | Home-screen widgets. Since 2.3 `IsoPad` draws every size as the Isometric Pad: seven-segment line lettering extruded on an isometric grid, depth = time left, a red Z dimension and a LEFT / SET table on the 2×2. Tap zones: the time toggles, the rest opens the app (1×1 toggles anywhere). `WidgetColours` reads `WallpaperColors` and tunes the picked colour per card; `WidgetColourActivity` is the picker. Widgets can only receive taps: a swipe test on the Phone (3) showed sideways swipes go to the launcher and up/down swipes never reach the app. Previews come from `tools/make_previews.py`, the icon from `tools/make_icon.py` |
 | `.github/workflows/release.yml` | Auto-release on a version change, gated by the `release` environment |

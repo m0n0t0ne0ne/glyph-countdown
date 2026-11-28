@@ -25,11 +25,11 @@ import java.util.List;
 
 /** Choose what the Glyph Matrix shows while counting down, with every style running live. */
 public class CountdownStyleActivity extends Activity {
-    private static final int RED = 0xFFE8202A;
     private static final long FRAME_MS = 83;
     private static final double DEMO_TOTAL = 90, DEMO_SPEED = 10;   // a 1:30 timer at 10× speed
 
     private int BLACK, WHITE, GREY, LIGHT, CARD, LINE, DIVIDER, DIM;
+    private Palette pal;
     private float dp;
     private int size = MatrixRenderer.SIZE;
     private final long t0 = SystemClock.uptimeMillis();
@@ -49,7 +49,7 @@ public class CountdownStyleActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        Palette pal = Palette.of(this);
+        pal = Palette.of(this);
         BLACK = pal.bg; WHITE = pal.fg; GREY = pal.grey; LIGHT = pal.light; CARD = pal.card; LINE = pal.line;
         DIVIDER = pal.divider; DIM = pal.dim;
         Palette.applyBars(this, pal);
@@ -60,7 +60,7 @@ public class CountdownStyleActivity extends Activity {
         selected = Prefs.style(this);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BLACK);
+        root.setBackground(Pad.ground(pal, dp));
         final LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
@@ -68,39 +68,21 @@ public class CountdownStyleActivity extends Activity {
         top.setOrientation(LinearLayout.VERTICAL);
         page.addView(top);
 
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = text("‹", 30, WHITE, Fonts.mono(this));
-        back.setGravity(Gravity.CENTER);
-        back.setContentDescription("Back");
-        back.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { finish(); }
-        });
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(44), px(44));
-        bl.leftMargin = -px(10);
-        header.addView(back, bl);
-        header.addView(text("Countdown style", 28, WHITE, Fonts.doto(this)));
+        LinearLayout header = Pad.header(this, pal, "Countdown style", "Back", dp);
         top.addView(header);
 
         // pinned preview
         LinearLayout card = new LinearLayout(this);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(px(12), px(12), px(14), px(12));
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setCornerRadius(px(20));
-        bg.setColor(CARD);
-        bg.setStroke(Math.max(1, px(1)), LINE);
-        card.setBackground(bg);
+        card.setPadding(0, px(8), 0, px(16));
+        card.setBackground(Pad.ruled(pal, dp));
         hero = new MatrixView(this, selected);
         hero.setContentDescription("Preview of the Glyph Matrix");
         card.addView(hero, new LinearLayout.LayoutParams(px(140), px(140)));
         LinearLayout side = new LinearLayout(this);
         side.setOrientation(LinearLayout.VERTICAL);
-        TextView label = text("PREVIEW · 1:30 AT 10×", 10, GREY, Fonts.mono(this));
-        label.setLetterSpacing(0.15f);
-        side.addView(label);
-        heroName = text("", 22, WHITE, Fonts.doto(this));
-        side.addView(heroName, lp(-1, -2, 8));
+        heroName = text("", 18, WHITE, Fonts.monoBold(this));
+        side.addView(heroName);
         heroNote = text("", 12, GREY, Fonts.mono(this));
         heroNote.setLineSpacing(0, 1.3f);
         side.addView(heroNote, lp(-1, -2, 6));
@@ -123,7 +105,7 @@ public class CountdownStyleActivity extends Activity {
             }
         });
         for (int i = 0; i < CountdownStyles.NAMES.length; i++) col.addView(row(i));
-        TextView foot = text("Shown on the Glyph Matrix while the timer runs. Every style dims when paused "
+        TextView foot = text("The previews run a 1:30 timer at 10× speed. Shown on the Glyph Matrix while the timer runs. Every style dims when paused "
                 + "and drains back toward 12 o'clock, like the ring.", 12, GREY, Fonts.mono(this));
         foot.setLineSpacing(0, 1.3f);
         col.addView(foot, lp(-1, -2, 16));
@@ -158,14 +140,14 @@ public class CountdownStyleActivity extends Activity {
         xl.leftMargin = px(16);
         xl.rightMargin = px(12);
         r.addView(texts, xl);
-        Radio radio = new Radio(this, name);
+        Pad.Radio radio = new Pad.Radio(this, pal, name.equals(selected));
         radios.add(radio);
         r.addView(radio, new LinearLayout.LayoutParams(px(20), px(20)));
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.VERTICAL);
         wrap.addView(r, new LinearLayout.LayoutParams(-1, -2));
         View line = new View(this);
-        line.setBackgroundColor(DIVIDER);
+        line.setBackgroundColor(pal.rule);
         wrap.addView(line, new LinearLayout.LayoutParams(-1, Math.max(1, px(1))));
         return wrap;
     }
@@ -177,7 +159,9 @@ public class CountdownStyleActivity extends Activity {
             if (CountdownStyles.NAMES[k].equals(selected)) heroNote.setText(CountdownStyles.NOTES[k]);
         for (View r : radios) {
             r.invalidate();
-            String n = ((Radio) r).name;
+            int idx = radios.indexOf(r);
+            String n = CountdownStyles.NAMES[idx];
+            ((Pad.Radio) r).on = n.equals(selected);
             ((View) r.getParent()).setContentDescription(n + (n.equals(selected) ? ", selected" : ""));
         }
     }
@@ -228,39 +212,10 @@ public class CountdownStyleActivity extends Activity {
         MatrixView(Context c, String name) { super(c); this.name = name; views.add(this); }
         @Override protected void onDraw(Canvas cv) {
             float w = getWidth(), h = getHeight(), d = Math.min(w, h);
-            p.setColor(0xFF000000);
-            cv.drawCircle(w / 2, h / 2, d / 2, p);
             int n = size;
-            double[] v = demoFrame(name, n);
-            float cell = d * 0.9f / n, x0 = (w - cell * n) / 2, y0 = (h - cell * n) / 2, rad = cell * 0.36f;
-            for (int r = 0; r < n; r++) {
-                for (int c = 0; c < n; c++) {
-                    if (!MorphEngine.onMatrix(n, r, c)) continue;
-                    double b = v[r * n + c];
-                    int g = b <= 0.02 ? 0x1C : (int) Math.round(40 + 215 * Math.min(1, b));
-                    p.setColor(0xFF000000 | (g << 16) | (g << 8) | g);
-                    cv.drawCircle(x0 + (c + 0.5f) * cell, y0 + (r + 0.5f) * cell, rad, p);
-                }
-            }
+            Pad.matrix(cv, p, pal, demoFrame(name, n), n, w / 2, h / 2, d / 2 - dp, Math.max(1f, 1.2f * dp), 0);
         }
     }
 
-    /** Ring with a red centre dot when selected. */
-    private final class Radio extends View {
-        final String name;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Radio(Context c, String name) { super(c); this.name = name; }
-        @Override protected void onDraw(Canvas c) {
-            boolean on = name.equals(selected);
-            float cx = getWidth() / 2f, cy = getHeight() / 2f;
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2 * dp);
-            p.setColor(on ? RED : DIM);
-            c.drawCircle(cx, cy, Math.min(cx, cy) - dp, p);
-            if (on) {
-                p.setStyle(Paint.Style.FILL);
-                c.drawCircle(cx, cy, 5 * dp, p);
-            }
-        }
-    }
+
 }

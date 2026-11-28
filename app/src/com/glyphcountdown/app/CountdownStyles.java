@@ -2,14 +2,14 @@ package com.glyphcountdown.app;
 
 /**
  * What the Glyph Matrix shows while the timer counts down. "Ring" is the original draining ring
- * (drawn by MatrixRenderer); the other ten are drawn here, each a brightness 0..1 per LED that
+ * (drawn by MatrixRenderer); six are drawn here and three more (2.4) in DraftStyles, each a brightness 0..1 per LED that
  * works on the 25 × 25 Phone (3) and 13 × 13 Phone (4a) Pro matrices. Everything drains the same
  * way as the ring, back toward 12 o'clock. Plain Java, matching the canvas mockups exactly.
  */
 public final class CountdownStyles {
     public static final String RING = "Ring";
-    public static final String[] NAMES = {RING, "Pie", "Iris", "Tide", "Spokes", "Ticks", "Orbit", "Big",
-            "Spiral", "Radar", "Rings"};
+    public static final String[] NAMES = {RING, "Pie", "Iris", "Tide", "Spokes", "Ticks", "Radar",
+            "Protractor", "Depth", "Plan"};
     public static final String[] NOTES = {
             "The draining ring around the time",
             "Solid pie, numbers cut out; they light up again as slices go",
@@ -17,14 +17,11 @@ public final class CountdownStyles {
             "Water level falling, with a moving wave",
             "Twelve spokes, like a clock face, going out one by one",
             "Sixty dots round the edge, like the app's dial",
-            "A dot circles once a minute round the minutes arc",
-            "Giant minutes, seconds sweeping the edge",
-            "A spiral of dots eaten from the outside in",
             "A bright hand over a dotted field of time left",
-            "Total, minute and second rings, no numbers"};
+            DraftStyles.NOTES[0], DraftStyles.NOTES[1], DraftStyles.NOTES[2]};
 
     private static final double TAU = Math.PI * 2;
-    private static final String[][] DIG = new String[128][];
+    static final String[][] DIG = new String[128][];
     static {
         DIG['0'] = new String[]{"111", "101", "101", "101", "111"};
         DIG['1'] = new String[]{"010", "110", "010", "010", "111"};
@@ -58,19 +55,15 @@ public final class CountdownStyles {
 
     /** Brightness 0..1 per LED (0 where there is no LED). */
     public static double[] draw(String name, int n, Moment m) {
+        if (DraftStyles.known(name)) return DraftStyles.draw(name, n, m);
         int secs = (int) Math.ceil(m.remExact);
         double frac = m.frac, sx = m.remExact;
         boolean blink = Math.floor(m.wallSec * 2) % 2 == 0;
         boolean colon = secs < 3600 || secs % 2 == 0;
         double pulse = 0.5 + 0.5 * Math.cos(TAU * (sx % 1));
 
-        boolean noText = "Spiral".equals(name) || "Rings".equals(name), big = "Big".equals(name);
-        String txt;
-        int h = secs / 3600, mi = secs % 3600 / 60, s = secs % 60;
-        if (noText) txt = "";
-        else if (big) txt = h > 0 ? h + "h" : secs >= 60 ? pad(mi) : pad(s);
-        else txt = label(n, secs, colon);
-        int scale = big && n == 25 ? 2 : 1;
+        String txt = label(n, secs, colon);
+        int scale = 1;
         boolean[] tx = new boolean[n * n], halo = new boolean[n * n];
         if (!txt.isEmpty()) textMask(n, txt, scale, tx);
         for (int i = 0; i < n * n; i++) {
@@ -118,29 +111,6 @@ public final class CountdownStyles {
                         else if (k == Math.floor(left) && frac < 1) v = blink ? 1 : 0.15;
                         break;
                     }
-                    case "Orbit": {
-                        if (tx[i]) { v = 1; break; }
-                        if (d >= 11.2) { v = ang < frac ? 0.3 : 0; break; }
-                        double sa = (sx % 60) / 60, mx = 8.6 * Math.sin(sa * TAU), my = -8.6 * Math.cos(sa * TAU);
-                        v = Math.hypot(dx - mx, dy - my) < (n == 13 ? 1.9 : 1.6) ? 1 : 0;
-                        break;
-                    }
-                    case "Big":
-                        if (tx[i]) { v = 1; break; }
-                        if (d < 11.2) break;
-                        v = ang <= (sx % 60) / 60 ? 1 : 0;
-                        break;
-                    case "Spiral": {
-                        int turns = 3;
-                        double b = 12.2 / (turns * TAU), th = ang * TAU, best = 1e9, along = 0;
-                        for (int k = 0; k <= turns; k++) {
-                            double rr = b * (th + k * TAU), e = Math.abs(d - rr);
-                            if (e < best) { best = e; along = (th + k * TAU) / (turns * TAU + TAU); }
-                        }
-                        if (best > (n == 13 ? 1.4 : 0.85) || along > frac) break;
-                        v = frac - along < 0.03 ? 0.4 + 0.6 * pulse : 1;
-                        break;
-                    }
                     case "Radar": {
                         if (tx[i]) { v = 1; break; }
                         if (halo[i]) break;
@@ -150,11 +120,6 @@ public final class CountdownStyles {
                         v = ang < frac ? ((r + c) % 2 == 0 ? 0.45 : 0) : 0;
                         break;
                     }
-                    case "Rings":
-                        if (d >= 10.6) v = ang < frac ? 1 : 0.08;
-                        else if (d >= 6.6 && d <= 8.4) v = ang < (sx % 60) / 60 ? 0.75 : 0.08;
-                        else if (d <= 2.6) v = pulse;
-                        break;
                     default:
                         break;
                 }
@@ -165,20 +130,24 @@ public final class CountdownStyles {
     }
 
     /** The text today's renderer shows: H:MM / MM:SS on 25 × 25, one number on 13 × 13. */
-    private static String label(int n, int secs, boolean colonOn) {
+    static String label(int n, int secs, boolean colonOn) {
         int h = secs / 3600, m = secs % 3600 / 60, s = secs % 60;
         if (n == 13) return h > 0 ? h + "h" : secs >= 60 ? pad(m) : pad(s);
         String t = h > 0 ? h + ":" + pad(m) : pad(m) + ":" + pad(s);
         return colonOn ? t : t.replace(':', ' ');
     }
 
-    private static void textMask(int n, String text, int scale, boolean[] mask) {
+    static void textMask(int n, String text, int scale, boolean[] mask) {
         int w = 0;
         for (int k = 0; k < text.length(); k++) {
             char ch = text.charAt(k);
             w += (ch == ':' || ch == ' ' ? 1 : 3) * scale + (k < text.length() - 1 ? scale : 0);
         }
-        int col = (int) Math.floor((n - w) / 2.0), top = (int) Math.floor((n - 5 * scale) / 2.0);
+        textAt(n, text, scale, (int) Math.floor((n - w) / 2.0), (int) Math.floor((n - 5 * scale) / 2.0), mask);
+    }
+
+    /** Draws text with its top-left LED at (top, col). */
+    static void textAt(int n, String text, int scale, int col, int top, boolean[] mask) {
         for (int k = 0; k < text.length(); k++) {
             String[] g = DIG[text.charAt(k)];
             for (int r = 0; r < 5; r++)
@@ -193,5 +162,5 @@ public final class CountdownStyles {
         }
     }
 
-    private static String pad(int x) { return x < 10 ? "0" + x : String.valueOf(x); }
+    static String pad(int x) { return x < 10 ? "0" + x : String.valueOf(x); }
 }

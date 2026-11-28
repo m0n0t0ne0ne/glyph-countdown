@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T23:00:34+00:00",
+  "title": "Design System: Parallax",
+  "extensions": {
+    "colorMeta": {
+      "pad": {
+        "role": "neutral",
+        "displayName": "Pad",
+        "canonical": "#EEF2F3",
+        "tonalRamp": [
+          "#22292B",
+          "#3A494D",
+          "#52696F",
+          "#688B93",
+          "#8BA4AA",
+          "#AEBEC2",
+          "#D0D8DA",
+          "#F1F3F4"
+        ],
+        "note": "Default value with no widget colour. Retinted from the widget colour by HSL rules (see DESIGN.md Colors)."
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "#1F2427",
+        "tonalRamp": [
+          "#232729",
+          "#3D4549",
+          "#57636A",
+          "#6F818C",
+          "#909DA5",
+          "#B1BABE",
+          "#D2D6D8",
+          "#F1F2F3"
+        ]
+      },
+      "grid": {
+        "role": "secondary",
+        "displayName": "Non-Repro Grid Blue",
+        "canonical": "#A9D3E0",
+        "tonalRamp": [
+          "#1A2D33",
+          "#2A515C",
+          "#387689",
+          "#439DB8",
+          "#70B1C5",
+          "#9DC6D3",
+          "#C7DCE3",
+          "#EFF4F6"
+        ],
+        "note": "Default value with no widget colour. Retinted from the widget colour by HSL rules (see DESIGN.md Colors)."
+      },
+      "back": {
+        "role": "secondary",
+        "displayName": "Back-Edge Blue",
+        "canonical": "#7FB3C4",
+        "tonalRamp": [
+          "#1D2B30",
+          "#304D57",
+          "#417180",
+          "#5095AC",
+          "#79ACBC",
+          "#A3C3CD",
+          "#CADBE0",
+          "#EFF4F5"
+        ],
+        "note": "Default value with no widget colour. Retinted from the widget colour by HSL rules (see DESIGN.md Colors)."
+      },
+      "acc": {
+        "role": "primary",
+        "displayName": "Drafting Red",
+        "canonical": "#D64B2A",
+        "tonalRamp": [
+          "#381B15",
+          "#672D1F",
+          "#9B3D26",
+          "#D24A29",
+          "#D8755E",
+          "#DEA091",
+          "#E9C9C1",
+          "#F7EFED"
+        ],
+        "note": "Default value with no widget colour. Retinted from the widget colour by HSL rules (see DESIGN.md Colors)."
+      },
+      "acc-text": {
+        "role": "primary",
+        "displayName": "Red as Text",
+        "canonical": "#B14329",
+        "tonalRamp": [
+          "#371C16",
+          "#652F22",
+          "#963F2B",
+          "#CC4E30",
+          "#D37862",
+          "#DBA294",
+          "#E7CAC3",
+          "#F7EFEE"
+        ],
+        "note": "acc stepped toward ink in tenths until 4.5:1 on pad; recomputed per widget colour."
+      },
+      "sub": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#4E585C",
+        "tonalRamp": [
+          "#242728",
+          "#3F4548",
+          "#596468",
+          "#738288",
+          "#939EA2",
+          "#B3BABD",
+          "#D3D6D8",
+          "#F2F3F3"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#A8ACAE",
+        "tonalRamp": [
+          "#252727",
+          "#414445",
+          "#5D6264",
+          "#797F82",
+          "#989C9E",
+          "#B6B9BA",
+          "#D4D5D6",
+          "#F2F2F3"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#676C6E",
+        "tonalRamp": [
+          "#252727",
+          "#424445",
+          "#5E6263",
+          "#7A7F82",
+          "#989C9E",
+          "#B6B9BA",
+          "#D4D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "alarm": {
+        "role": "error",
+        "displayName": "Alarm Red",
+        "canonical": "#D62E2E",
+        "tonalRamp": [
+          "#381515",
+          "#672020",
+          "#9A2727",
+          "#D22A2A",
+          "#D85E5E",
+          "#DE9292",
+          "#E9C1C1",
+          "#F7EDED"
+        ]
+      },
+      "pad-dark": {
+        "role": "neutral",
+        "displayName": "Pad (dark)",
+        "canonical": "#14191B",
+        "tonalRamp": [
+          "#22282A",
+          "#3B474B",
+          "#54666D",
+          "#6B8690",
+          "#8DA1A8",
+          "#AFBCC0",
+          "#D1D7D9",
+          "#F1F3F3"
+        ],
+        "note": "Default value with no widget colour. Retinted from the widget colour by HSL rules (see DESIGN.md Colors)."
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Graphite Ink (dark)",
+        "canonical": "#E9EEF0",
+        "tonalRamp": [
+          "#21282B",
+          "#39484D",
+          "#506871",
+          "#668895",
+          "#8AA2AC",
+          "#ADBDC3",
+          "#D0D7DB",
+          "#F1F3F4"
+        ]
+      },
+      "grid-dark": {
+        "role": "secondary",
+        "displayName": "Non-Repro Grid Blue (dark)",
+        "canonical": "#24434D",
+        "tonalRamp": [
+          "#1D2B30",
+          "#304D57",
+          "#417180",
+          "#5095AB",
+          "#7AACBC",
+          "#A3C3CD",
+          "#CADBE0",
+          "#EFF4F5"
+        ],
+        "note": "Default value with no widget colour. Retinted from the widget colour by HSL rules (see DESIGN.md Colors)."
+      },
+      "back-dark": {
+        "role": "secondary",
+        "displayName": "Back-Edge Blue (dark)",
+        "canonical": "#4F8797",
+        "tonalRamp": [
+          "#1E2B2E",
+          "#334D54",
+          "#466F7B",
+          "#5793A5",
+          "#7EABB7",
+          "#A6C2CA",
+          "#CCDADE",
+          "#F0F4F5"
+        ],
+        "note": "Default value with no widget colour. Retinted from the widget colour by HSL rules (see DESIGN.md Colors)."
+      },
+      "acc-dark": {
+        "role": "primary",
+        "displayName": "Drafting Red (dark)",
+        "canonical": "#FF7A52",
+        "tonalRamp": [
+          "#40180C",
+          "#78270E",
+          "#B7320B",
+          "#FB3B01",
+          "#F56A40",
+          "#F1997F",
+          "#F2C5B8",
+          "#FAEEEB"
+        ],
+        "note": "Default value with no widget colour. Retinted from the widget colour by HSL rules (see DESIGN.md Colors)."
+      },
+      "acc-text-dark": {
+        "role": "primary",
+        "displayName": "Red as Text (dark)",
+        "canonical": "#FF7A52",
+        "tonalRamp": [
+          "#40180C",
+          "#78270E",
+          "#B7320B",
+          "#FB3B01",
+          "#F56A40",
+          "#F1997F",
+          "#F2C5B8",
+          "#FAEEEB"
+        ],
+        "note": "acc stepped toward ink in tenths until 4.5:1 on pad; recomputed per widget colour."
+      },
+      "sub-dark": {
+        "role": "neutral",
+        "displayName": "Secondary Ink (dark)",
+        "canonical": "#A3ADB2",
+        "tonalRamp": [
+          "#242729",
+          "#3F4548",
+          "#596368",
+          "#738189",
+          "#939DA3",
+          "#B3BABD",
+          "#D3D6D8",
+          "#F2F2F3"
+        ]
+      },
+      "faint-dark": {
+        "role": "neutral",
+        "displayName": "Faint Ink (dark)",
+        "canonical": "#656A6C",
+        "tonalRamp": [
+          "#252727",
+          "#424445",
+          "#5E6263",
+          "#797F82",
+          "#989C9E",
+          "#B6B9BA",
+          "#D4D6D6",
+          "#F2F2F3"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Rule (dark)",
+        "canonical": "#9EA3A5",
+        "tonalRamp": [
+          "#252727",
+          "#414445",
+          "#5D6264",
+          "#798082",
+          "#979C9E",
+          "#B6B9BA",
+          "#D4D6D6",
+          "#F2F2F3"
+        ]
+      },
+      "alarm-dark": {
+        "role": "error",
+        "displayName": "Alarm Red (dark)",
+        "canonical": "#FF5A5A",
+        "tonalRamp": [
+          "#400C0C",
+          "#780E0E",
+          "#B70B0B",
+          "#FB0101",
+          "#F54040",
+          "#F17F7F",
+          "#F2B8B8",
+          "#FAEBEB"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page title in the header row."
+      },
+      "keypad": {
+        "displayName": "Keypad",
+        "purpose": "Typing keypad digits."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "Name beside a matrix preview."
+      },
+      "row-title": {
+        "displayName": "Row title",
+        "purpose": "Title of a ruled row, fold or toggle."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button labels in tracked caps (0.25em START, 0.2em SET/CANCEL; segments 13sp 0.15em)."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Current choice at the right of a table row or fold head."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Row explanations, hint line, notes."
+      },
+      "table-label": {
+        "displayName": "Table label",
+        "purpose": "FACE / ALERT and HR / MIN / SEC."
+      },
+      "group-label": {
+        "displayName": "Group label",
+        "purpose": "Names a swatch grid on Widget colour; not a header over rows."
+      }
+    },
+    "shadows": [],
+    "strokes": [
+      {
+        "name": "ground-ruling",
+        "value": "0.6dp grid, alpha 170 dark / 140 light, step 16dp, ±30°",
+        "purpose": "The isometric ground on every screen."
+      },
+      {
+        "name": "row-rule",
+        "value": "0.8dp rule",
+        "purpose": "Under every ruled row."
+      },
+      {
+        "name": "keypad-edge",
+        "value": "1dp ink",
+        "purpose": "Top edge of the sliding keypad."
+      },
+      {
+        "name": "outline",
+        "value": "1.2dp ink (faint when disabled)",
+        "purpose": "Outlined buttons, segmented container, switch track."
+      },
+      {
+        "name": "radio",
+        "value": "1.4dp",
+        "purpose": "Radio rings."
+      },
+      {
+        "name": "icon",
+        "value": "1.8dp, square caps, mitre joins, 24-unit grid",
+        "purpose": "Drawn icons."
+      },
+      {
+        "name": "press",
+        "value": "grid at 40% alpha (0x66)",
+        "purpose": "Ripple on every pressable."
+      }
+    ],
+    "motion": [
+      {
+        "name": "alarm-pulse",
+        "value": "alpha 0xFF / 0x48 with the alarm blink",
+        "purpose": "Time and dial pulse in Alarm Red at time's up."
+      },
+      {
+        "name": "depth-drain",
+        "value": "extrusion depth = fraction of time left",
+        "purpose": "Digits and disc flatten into the page as the timer runs."
+      }
+    ],
+    "retint": {
+      "saturation": "s = clamp(sat + 0.15, 0.45, 0.75)",
+      "light": {
+        "pad": "hsl(h, 18%, 95%)",
+        "grid": "hsl(h, 45%, 80%)",
+        "back": "hsl(h, s, 62%)",
+        "acc": "hsl(h, s, 40%)"
+      },
+      "dark": {
+        "pad": "hsl(h, 15%, 9%)",
+        "grid": "hsl(h, 35%, 24%)",
+        "back": "hsl(h, s, 48%)",
+        "acc": "hsl(h, s, 66%)"
+      },
+      "fixed": [
+        "ink",
+        "sub",
+        "alarm"
+      ],
+      "derived": [
+        "faint",
+        "rule",
+        "press",
+        "acc-text"
+      ]
+    },
+    "units": "Frontmatter px values are Android dp (sizes) and sp (type)."
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one ink-filled action per screen (START, SET, PLAY); fills with Alarm Red at time's up.",
+      "html": "<div class=\"ds-ground\"><button class=\"ds-btn-primary\">START</button></div>",
+      "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:24px;} .ds-btn-primary{font-family:'Space Mono',monospace;font-weight:700;font-size:15px;letter-spacing:.25em;background:#E9EEF0;color:#14191B;border:none;border-radius:12px;height:56px;width:190px;cursor:pointer;transition:background .15s;} .ds-btn-primary:hover{background:#d4dadd;} .ds-btn-primary:focus-visible{outline:2px solid #FF7A52;outline-offset:3px;} .ds-btn-primary:active{background:rgba(36,67,77,1);color:#E9EEF0;}"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Every other button: pad fill, 1.2dp ink outline, 12dp corners. Faint outline when disabled.",
+      "html": "<div class=\"ds-ground\"><button class=\"ds-btn-out\">00</button> <button class=\"ds-btn-out\" disabled>00</button></div>",
+      "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:24px;} .ds-btn-out{font-family:'Space Mono',monospace;font-weight:700;font-size:15px;background:#14191B;color:#E9EEF0;border:1.2px solid #E9EEF0;border-radius:12px;height:56px;width:64px;cursor:pointer;margin-right:12px;} .ds-btn-out:hover{background:rgba(36,67,77,.4);} .ds-btn-out:focus-visible{outline:2px solid #FF7A52;outline-offset:3px;} .ds-btn-out:disabled{color:#656A6C;border-color:#656A6C;cursor:default;background:#14191B;}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segment-selected",
+      "description": "Outlined container; the selected option is a filled ink segment.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-seg\"><button class=\"on\">PHONE</button><button>LIGHT</button><button>DARK</button></div></div>",
+      "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:24px;} .ds-seg{display:flex;gap:6px;padding:4px;border:1.2px solid #E9EEF0;border-radius:12px;background:#14191B;} .ds-seg button{font-family:'Space Mono',monospace;flex:1;height:44px;font-weight:700;font-size:13px;letter-spacing:.15em;background:transparent;color:#E9EEF0;border:none;border-radius:12px;cursor:pointer;} .ds-seg button:hover{background:rgba(36,67,77,.4);} .ds-seg button:focus-visible{outline:2px solid #FF7A52;} .ds-seg button.on{background:#E9EEF0;color:#14191B;}"
+    },
+    {
+      "name": "Ruled Row with Switch",
+      "kind": "card",
+      "refersTo": "row-ruled",
+      "description": "Rows instead of cards: a hairline underneath, the whole row is the target; ink-filled switch when on.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-row\" tabindex=\"0\"><div><b>Only when screen is off</b><small>Dark while the screen is on.</small></div><span class=\"ds-sw on\"></span></div><div class=\"ds-row\" tabindex=\"0\"><div><b>Translucent background</b><small>See-through widgets.</small></div><span class=\"ds-sw\"></span></div></div>",
+      "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:8px 24px;} .ds-row{font-family:'Space Mono',monospace;display:flex;align-items:center;min-height:72px;padding:16px 0;border-bottom:.8px solid #9EA3A5;color:#E9EEF0;cursor:pointer;} .ds-row>div{flex:1;} .ds-row b{display:block;font-size:15px;} .ds-row small{display:block;font-size:12px;color:#A3ADB2;margin-top:4px;line-height:1.3;} .ds-row:hover{background:rgba(36,67,77,.4);} .ds-row:focus-visible{outline:2px solid #FF7A52;} .ds-sw{position:relative;width:52px;height:30px;border:1.2px solid #E9EEF0;border-radius:15px;background:#14191B;margin-left:16px;box-sizing:border-box;} .ds-sw::after{content:'';position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:#A3ADB2;} .ds-sw.on{background:#E9EEF0;} .ds-sw.on::after{left:auto;right:5px;top:5px;width:18px;height:18px;background:#14191B;}"
+    },
+    {
+      "name": "Timer Table Row",
+      "kind": "nav",
+      "refersTo": "table-row",
+      "description": "FACE / ALERT: tracked caps label, value right, drawn chevron, ruled above and below.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-tbl\"><a tabindex=\"0\"><span>FACE</span><em>Pie</em><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"#A3ADB2\" stroke-width=\"1.8\" stroke-linecap=\"square\"/></svg></a><a tabindex=\"0\"><span>ALERT</span><em>Moiré · Device default</em><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"#A3ADB2\" stroke-width=\"1.8\" stroke-linecap=\"square\"/></svg></a></div></div>",
+      "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:16px 24px;} .ds-tbl{border-top:.8px solid #9EA3A5;} .ds-tbl a{font-family:'Space Mono',monospace;display:flex;align-items:center;min-height:52px;border-bottom:.8px solid #9EA3A5;cursor:pointer;} .ds-tbl span{font-weight:700;font-size:12px;letter-spacing:.15em;color:#A3ADB2;} .ds-tbl em{flex:1;text-align:right;font-style:normal;font-size:14px;color:#E9EEF0;margin-left:16px;} .ds-tbl a:hover{background:rgba(36,67,77,.4);} .ds-tbl a:focus-visible{outline:2px solid #FF7A52;}"
+    },
+    {
+      "name": "Radio",
+      "kind": "custom",
+      "refersTo": "radio",
+      "description": "Secondary-ink ring; picked, a red ring with a red centre.",
+      "html": "<div class=\"ds-ground\"><label class=\"ds-rad\" tabindex=\"0\"><i class=\"on\"></i>Device default</label><label class=\"ds-rad\" tabindex=\"0\"><i></i>Bright morning</label></div>",
+      "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:8px 24px;} .ds-rad{font-family:'Space Mono',monospace;display:flex;align-items:center;min-height:52px;font-size:15px;color:#E9EEF0;border-bottom:1px solid #9EA3A5;cursor:pointer;} .ds-rad i{width:18px;height:18px;border:1.4px solid #A3ADB2;border-radius:50%;margin-right:16px;position:relative;} .ds-rad i.on{border-color:#FF7A52;} .ds-rad i.on::after{content:'';position:absolute;inset:4px;border-radius:50%;background:#FF7A52;} .ds-rad:hover{background:rgba(36,67,77,.4);} .ds-rad:focus-visible{outline:2px solid #FF7A52;}"
+    },
+    {
+      "name": "Extruded Time",
+      "kind": "custom",
+      "refersTo": "extruded-time",
+      "description": "Seven-segment hairline digits extruded isometrically by the time left, with a red Z dimension and the picked unit underlined in red.",
+      "html": "<div class=\"ds-ground\"><svg viewBox=\"0 0 200 110\" width=\"300\" height=\"165\" fill=\"none\" stroke-linecap=\"square\"><g stroke=\"#4F8797\" stroke-width=\"1\"><path d=\"M30.4 12h24v48h-24zM66.4 12h24v48h-24z\"/><path d=\"M20 18l10.4-6M44 18l10.4-6M44 66l10.4-6M20 66l10.4-6M56 18l10.4-6M80 18l10.4-6M80 66l10.4-6\"/></g><g stroke=\"#E9EEF0\" stroke-width=\"3\"><path d=\"M20 18h24v48h-24zM56 18h24v48h-24z\"/></g><g stroke=\"#FF7A52\" stroke-width=\"1.2\"><path d=\"M88 18l10.4-6M86 14.5l4 7M96.4 8.5l4 7\"/></g><text x=\"102\" y=\"14\" fill=\"#FF7A52\" stroke=\"none\" font-family=\"Space Mono,monospace\" font-weight=\"700\" font-size=\"9\">Z</text><text x=\"50\" y=\"88\" fill=\"#FF7A52\" stroke=\"none\" text-anchor=\"middle\" font-family=\"Space Mono,monospace\" font-weight=\"700\" font-size=\"10\" letter-spacing=\"1.5\">MIN</text><path d=\"M32 96h36\" stroke=\"#FF7A52\" stroke-width=\"2\"/></svg></div>",
+      "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:24px;}"
+    },
+    {
+      "name": "Matrix Disc",
+      "kind": "custom",
+      "refersTo": "matrix-disc",
+      "description": "The Glyph Matrix as ink dots on a pad disc with an ink outline; unlit LEDs in grid blue.",
+      "html": "<div class=\"ds-ground\"><svg viewBox=\"0 0 120 120\" width=\"140\" height=\"140\"><circle cx=\"60\" cy=\"60\" r=\"58\" fill=\"#14191B\" stroke=\"#E9EEF0\" stroke-width=\"1.4\"/><circle cx=\"44\" cy=\"12\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"12\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"12\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"12\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"12\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"20\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"36\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"20\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"60\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"20\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"84\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"28\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"28\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"28\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"52\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"28\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"76\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"28\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"100\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"36\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"44\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"36\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"36\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"92\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"12\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"44\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"36\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"44\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"60\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"44\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"84\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"44\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"108\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"12\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"52\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"28\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"52\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"52\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"52\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"76\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"52\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"100\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"108\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"12\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"20\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"44\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"92\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"108\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"68\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"36\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"68\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"60\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"68\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"84\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"68\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"108\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"12\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"76\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"28\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"76\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"52\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"76\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"76\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"76\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"100\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"108\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"84\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"44\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"84\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"84\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"92\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"92\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"36\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"92\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"60\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"92\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"84\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"92\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"28\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"100\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"52\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"100\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"76\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"100\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"44\" cy=\"108\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"108\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"108\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"108\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"108\" r=\"2.6\" fill=\"#E9EEF0\"/></svg></div>",
+      "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:24px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Isometric Pad",
+    "overview": "**Creative North Star: \"The Isometric Pad\"**\n\nEvery surface of Parallax is the same sheet of drafting paper. The app's screens and the home-screen widgets share one ground, a pad ruled with a ±30° isometric grid, and one set of drafting colours: graphite ink for lettering and front edges, pale blue for back edges and secondary lines, and a single drafting red for whatever is picked, dragged or measured. The time is drawn the way an engineer would draw a solid: seven-segment lettering as hairlines, extruded into the page by how much time is left, with a red Z dimension measuring that depth. As the timer runs, the digits flatten into the paper.\n\nThe world is calm, technical and dense without being busy. There are no cards, no shadows and no tinted panels. Structure comes from lines and space: hairline rules under rows, an ink outline on buttons, and plain gaps between groups of rows. The one filled shape on a screen is the primary action, filled with ink. Space Mono carries every word, so the drawing reads like a labelled plan, not a phone settings page.\n\nThe rear Glyph Matrix appears inside the drawing as a round disc of ink dots on the pad, never as glowing LEDs on black. It is the same drawing whether the phone is in the light or dark theme, and the wallpaper-picked widget colour retints the blues and the red so the app and the widgets stay one drawing.",
+    "keyCharacteristics": [
+      "One ground everywhere: pad colour ruled with a 16dp isometric grid, anchored to the top-left.",
+      "Lines, not boxes: ruled rows and outlined buttons; one ink-filled primary per screen.",
+      "One drafting red, reserved for the picked unit, the dial handle, the Z dimension, picked radios and the dim-level scale.",
+      "The time as an extruded seven-segment wireframe whose depth is the time left.",
+      "Space Mono in two weights for all text; no dot-matrix display face on the screens.",
+      "Every control drawn on the canvas: icons, switch, radio, slider, matrix."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "The drafting red marks the one thing being picked, dragged or measured. If two reds on a screen mean different things, one of them is wrong. Time's up uses Alarm Red, which is a separate token.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Red Rule",
+        "body": "Red as small text always uses `acc-text`, stepped toward ink in tenths until it reaches 4.5:1 on the pad. Lines and shapes may use the raw red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Retint, Not Repaint Rule",
+        "body": "The widget colour moves pad, grid, back and red; it never touches ink, secondary ink or alarm.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Typeface Rule",
+        "body": "Space Mono is the only face on the screens. The dot-matrix look belongs to the Glyph Matrix drawing, not to the text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Annotation Rule",
+        "body": "Caps with tracking are for labels that annotate the drawing (table labels, unit labels, swatch group labels, button labels). Sentences stay in sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Drawn Depth Rule",
+        "body": "Depth is drawn with isometric lines and always means something (time left). Nothing on the screens is lifted with a shadow or a raised surface.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hairline Weights Rule",
+        "body": "Line weight carries the hierarchy: ground ruling 0.6dp, row rules 0.8dp, the keypad edge 1dp, button and switch outlines 1.2dp, radio rings 1.4dp, icons 1.8dp, the time's front edges about a tenth of the digit height. Heavier means nearer.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put every screen on the ruled pad ground, with the 16dp isometric ruling anchored to the top-left.",
+      "**Do** separate content with 0.8dp rules under full-width rows, not with cards or panels, and separate groups of rows with a plain 16dp gap.",
+      "**Do** give each screen at most one ink-filled primary; every other button is a 1.2dp ink outline with 12dp corners.",
+      "**Do** keep the drafting red for the picked, dragged or measured thing, and use `acc-text` whenever the red is small text.",
+      "**Do** draw controls and icons as hairlines on the canvas, with square caps and mitre joins.",
+      "**Do** draw the Glyph Matrix as ink dots on a pad disc, and depth as isometric extrusion that means time left.",
+      "**Do** derive pad, grid, back and red from the widget colour with the HSL rules above, and keep ink and alarm fixed."
+    ],
+    "donts": [
+      "**Don't** use shadows, elevation or tinted surface panels; the drawing is flat paper.",
+      "**Don't** put rounded grey cards on a black Material screen, which is the look this world replaced.",
+      "**Don't** set titles or labels in a dot-matrix display face; the dots belong to the matrix drawing.",
+      "**Don't** introduce a second accent colour, or use Alarm Red for anything but time's up and errors.",
+      "**Don't** use icon-font or emoji glyphs; icons are drawn paths.",
+      "**Don't** put small-caps headings over groups of rows; the gap does that job."
+    ]
+  }
+}

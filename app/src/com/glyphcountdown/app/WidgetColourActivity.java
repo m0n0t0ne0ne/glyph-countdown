@@ -26,6 +26,7 @@ import java.util.List;
 public class WidgetColourActivity extends Activity {
     private int BLACK, WHITE, GREY;
     private boolean dark;
+    private Palette pal;
     private float dp;
     private ImageView preview;
     private final List<Swatch> swatches = new ArrayList<>();
@@ -33,7 +34,7 @@ public class WidgetColourActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        Palette pal = Palette.of(this);
+        pal = Palette.of(this);
         BLACK = pal.bg; WHITE = pal.fg; GREY = pal.grey; dark = pal.dark;
         Palette.applyBars(this, pal);
         dp = getResources().getDisplayMetrics().density;
@@ -41,7 +42,7 @@ public class WidgetColourActivity extends Activity {
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BLACK);
+        root.setBackground(Pad.ground(pal, dp));
         ScrollView scroll = new ScrollView(this);
         final LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -55,18 +56,7 @@ public class WidgetColourActivity extends Activity {
             }
         });
 
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = text("‹", 30, WHITE, Fonts.mono(this));
-        back.setGravity(Gravity.CENTER);
-        back.setContentDescription("Back to settings");
-        back.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { finish(); }
-        });
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(44), px(44));
-        bl.leftMargin = -px(10);
-        header.addView(back, bl);
-        header.addView(text("Widget colour", 28, WHITE, Fonts.doto(this)));
+        LinearLayout header = Pad.header(this, pal, "Widget colour", "Back to settings", dp);
         col.addView(header);
 
         // live preview of the 2×2 in the current timer state
@@ -95,7 +85,7 @@ public class WidgetColourActivity extends Activity {
         plain.add(0);
         grid(col, plain);
 
-        TextView note = text("Used while the timer is set or running. Paused stays grey and time's up stays red. "
+        TextView note = text("Colours the widgets and this app. On the widgets it shows while the timer is set or running; paused stays grey and time's up stays red. "
                 + "Your pick stays when you change wallpaper; come back here to see the new wallpaper's colours.",
                 12, GREY, Fonts.mono(this));
         note.setLineSpacing(0, 1.3f);
@@ -135,7 +125,8 @@ public class WidgetColourActivity extends Activity {
                 @Override public void onClick(View v) {
                     Prefs.setWidgetColour(WidgetColourActivity.this, colour);
                     WidgetUpdater.updateAll(WidgetColourActivity.this);
-                    refresh();
+                    if (pal.stale(WidgetColourActivity.this)) recreate(); // the app takes the colour too
+                    else refresh();
                 }
             });
             row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
@@ -151,7 +142,7 @@ public class WidgetColourActivity extends Activity {
             boolean on = s.colour == picked;
             s.selected = on;
             s.invalidate();
-            s.label.setTextColor(on ? WHITE : GREY);
+            s.label.setTextColor(on ? pal.ink : pal.sub);
             s.cell.setContentDescription(WidgetColours.name(s.colour) + (on ? ", selected" : ""));
         }
         TimerState st = TimerState.get();
@@ -162,11 +153,11 @@ public class WidgetColourActivity extends Activity {
     }
 
     private void section(LinearLayout col, String label) {
-        TextView t = text(label, 11, GREY, Fonts.mono(this));
-        t.setLetterSpacing(0.18f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = px(28);
-        lp.bottomMargin = px(12);
+        lp.bottomMargin = px(14);
+        TextView t = Pad.text(this, label, 11, pal.sub, true); // names the swatch group below it
+        t.setLetterSpacing(0.18f);
         col.addView(t, lp);
     }
 
@@ -211,7 +202,7 @@ public class WidgetColourActivity extends Activity {
             c.drawCircle(cx, cy, rad, p);
             if (selected) {
                 p.setStrokeWidth(ring);
-                p.setColor(WHITE);
+                p.setColor(pal.acc);
                 c.drawCircle(cx, cy, rad + gap + ring / 2, p);
             }
         }
