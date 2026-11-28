@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallax: Glyph Matrix styles</title>
+<style>
+@font-face{font-family:"Parallax Compass";font-weight:100;src:url(data:font/otf;base64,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) format("opentype")}
+@font-face{font-family:"Parallax Compass";font-weight:400;src:url(data:font/otf;base64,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) format("opentype")}
+:root{--paper:#E5E0D2;--sheet:#D4D3CC;--graphite:#272727;--soft:#37353B;--muted:#55534E;--plate:#161616;--raised:#202020;--line:#E2E2E2;--pmuted:#909090;--green:#7BAE40;--magenta:#DC31CA;
+  --pc:"Parallax Compass",sans-serif;--sans:Roboto,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--graphite);scrollbar-color:var(--soft) var(--sheet)}
+body{font:400 14px/1.45 var(--sans);padding:40px clamp(16px,4vw,56px) 72px;max-width:1440px;margin:0 auto}
+::selection{background:var(--graphite);color:var(--paper)}
+:focus-visible{outline:2px solid var(--graphite);outline-offset:3px}
+.label{font:400 12px/1.3 var(--pc);letter-spacing:.16em}
+.tab{display:inline-block;background:var(--graphite);color:var(--paper);font:400 12px/1 var(--pc);letter-spacing:.16em;padding:7px 16px 6px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px)}
+header.top{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--graphite)}
+header.top h1{font:100 clamp(40px,6vw,76px)/1 var(--pc);letter-spacing:.02em;margin-top:14px}
+header.top p{max-width:54ch;color:var(--muted);text-align:right}
+.controls{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;gap:10px 24px;flex-wrap:wrap;align-items:center;padding:14px 0;border-bottom:1px solid var(--soft)}
+.controls nav,.controls .grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--graphite);background:transparent;color:var(--graphite);font:400 12px/1 var(--pc);letter-spacing:.16em;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.pill[aria-pressed="true"],.pill:hover{background:var(--graphite);color:var(--paper)}
+.clock{font:400 12px/1 var(--pc);letter-spacing:.16em;color:var(--muted)}
+section.dir{padding:40px 0 20px;scroll-margin-top:84px}
+.dir-head{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.dir-head h2{font:100 40px/1.05 var(--pc);letter-spacing:.02em}
+.dir-head p{color:var(--muted);max-width:70ch}
+h3{font:400 12px/1 var(--pc);letter-spacing:.16em;margin:26px 0 12px;display:flex;gap:12px;align-items:center}
+h3::after{content:"";flex:1;height:1px;background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--soft);border-left:1px solid var(--soft)}
+.card{background:var(--plate);color:var(--line);border-right:1px solid var(--soft);border-bottom:1px solid var(--soft);padding:14px 14px 16px;display:grid;gap:10px;align-content:start;min-width:0}
+.card canvas{width:100%;max-width:200px;aspect-ratio:1;justify-self:center;display:block}
+.card .n{display:flex;gap:10px;align-items:baseline}
+.card .n b{font:400 11px/1 var(--pc);letter-spacing:.14em;color:var(--pmuted);font-weight:400}
+.card .n span{font:400 12px/1.2 var(--pc);letter-spacing:.14em}
+.card p{font-size:12.5px;line-height:1.4;color:#B4B4B4}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){header.top{grid-template-columns:1fr}header.top p{text-align:left}.card{padding:10px}.controls{position:static}section.dir{scroll-margin-top:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><span class="tab">- PARALLAX · GLYPH MATRIX -</span><h1>60 MATRIX STYLES</h1></div>
+  <p>Ten countdown and ten time's-up styles for each direction, on a simulated Phone (3) matrix: 25 × 25 LEDs inside a circle, brightness 0 to 4095. Countdowns share one clock running from 01:30.</p>
+</header>
+<div class="controls">
+  <nav aria-label="Directions"><a class="pill" href="#A">A · INSTRUMENT PLATE</a><a class="pill" href="#B">B · REFERENCE SHEET</a><a class="pill" href="#C">C · QUIET PLATE</a></nav>
+  <div class="grp" role="group" aria-label="Countdown speed"><span class="clock">SPEED</span>
+    <button class="pill" type="button" data-speed="1" aria-pressed="false">1×</button>
+    <button class="pill" type="button" data-speed="5" aria-pressed="true">5×</button>
+    <button class="pill" type="button" data-speed="20" aria-pressed="false">20×</button>
+    <button class="pill" type="button" id="pause" aria-pressed="false">PAUSE</button>
+  </div>
+  <span class="clock" id="clock" aria-live="off">01:30</span>
+</div>
+<main id="out"></main>
+
+<script>
+(() => {
+/* ================= shared LED-grid simulator ================= */
+const N = 25, C = 12, FULL = 4095, DIM = 1400, GUIDE = 500, TAU = Math.PI * 2;
+const R2 = 12.5 * 12.5, inMask = (x, y) => x >= 0 && y >= 0 && x < N && y < N && (x - C) ** 2 + (y - C) ** 2 <= R2;
+const DIST = new Float32Array(N * N), ANG = new Float32Array(N * N), MASK = new Uint8Array(N * N);
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  const i = y * N + x; MASK[i] = inMask(x, y) ? 1 : 0; DIST[i] = Math.hypot(x - C, y - C);
+  ANG[i] = (Math.atan2(x - C, -(y - C)) + TAU) % TAU;           // 0 at top, clockwise
+}
+const RING = [];                                                 // outermost LEDs, clockwise from top
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
+  if (MASK[y * N + x] && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, b]) => !inMask(x + a, y + b))) RING.push(y * N + x);
+RING.sort((p, q) => ANG[p] - ANG[q]);
+
+const px = (b, x, y, v) => { x = Math.round(x); y = Math.round(y); if (inMask(x, y)) { const i = y * N + x; if (v > b[i]) b[i] = v; } };
+const cut = (b, x, y) => { x = Math.round(x); y = Math.round(y); if (inMask(x, y)) b[y * N + x] = 0; };
+function line(b, x0, y0, x1, y1, v, dash = 0) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * 2;
+  let last = -1;
+  for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n), key = y * N + x;
+    if (key === last) continue; last = key; if (dash && Math.round(k / 2) % 2) continue; px(b, x, y, v); }
+}
+const each = (fn) => { for (let i = 0; i < N * N; i++) if (MASK[i]) fn(i, i % N, (i / N) | 0); };
+const circle = (b, r, v, dash = 0, cx = C, cy = C) => each((i, x, y) => {
+  const d = Math.hypot(x - cx, y - cy); if (Math.abs(d - r) < 0.5 && (!dash || (Math.round(Math.atan2(y - cy, x - cx) * r) & 1) === 0) && v > b[i]) b[i] = v; });
+const disc = (b, r, v, cx = C, cy = C) => each((i, x, y) => { if (Math.hypot(x - cx, y - cy) <= r && v > b[i]) b[i] = v; });
+const arc = (b, r, from, to, v) => each(i => { if (Math.abs(DIST[i] - r) < 0.5) { let a = ANG[i] / TAU; if (a < from) a += 1; if (a <= to && v > b[i]) b[i] = v; } });
+const ring = (b, frac, on, off = 0, dashOff = false) => RING.forEach((i, k) => { const v = k < Math.ceil(frac * RING.length) ? on : (dashOff && k % 2 ? 0 : off); if (v > b[i]) b[i] = v; });
+const polar = (a, r) => [C + Math.sin(a) * r, C - Math.cos(a) * r];
+
+const D9 = {
+  "0":[".####.","#....#","#....#","#....#","#....#","#....#","#....#","#....#",".####."],
+  "1":["...#..","..##..",".#.#..","...#..","...#..","...#..","...#..","...#..","...#.."],
+  "2":[".####.","#....#","#....#",".....#","....#.","...#..","..#...",".#....","######"],
+  "3":[".####.","#....#",".....#",".....#","..###.",".....#",".....#","#....#",".####."],
+  "4":["....#.","...##.","..#.#.",".#..#.","#...#.","######","....#.","....#.","....#."],
+  "5":["######","#.....","#.....","#####.",".....#",".....#",".....#","#....#",".####."],
+  "6":["....#.","...#..","..#...",".####.","#....#","#....#","#....#","#....#",".####."],
+  "7":["######",".....#","....#.","....#.","...#..","...#..","..#...","..#...","..#..."],
+  "8":[".####.","#....#","#....#",".####.","#....#","#....#","#....#","#....#",".####."],
+  "9":[".####.","#....#","#....#","#....#","#....#",".####.","...#..","..#...",".#...."]};
+const D5 = {"0":[".#.","#.#","#.#","#.#",".#."],"1":[".#.","##.",".#.",".#.",".#."],"2":["##.","..#",".#.","#..","###"],"3":["##.","..#",".#.","..#","##."],
+  "4":["#.#","#.#","###","..#","..#"],"5":["###","#..","##.","..#","##."],"6":[".#.","#..","##.","#.#",".#."],"7":["###","..#",".#.",".#.",".#."],
+  "8":[".#.","#.#",".#.","#.#",".#."],"9":[".#.","#.#",".##","..#",".#."]};
+const glyph = (b, G, ch, x, y, v, mode = "set") => G[ch].forEach((row, r) => [...row].forEach((p, c) => { if (p === "#") mode === "cut" ? cut(b, x + c, y + r) : px(b, x + c, y + r, v); }));
+const big2 = (b, s, x, y, v, mode) => { glyph(b, D9, s[0], x, y, v, mode); glyph(b, D9, s[1], x + 7, y, v, mode); };
+const bigTime = (b, S, v = FULL, mode) => { big2(b, S.mm, 6, 3, v, mode); big2(b, S.ss, 6, 13, v, mode); };
+const bigOne = (b, S, v = FULL, y = 8) => big2(b, S.mm === "00" ? S.ss : S.mm, 6, y, v);
+const small2 = (b, s, x, y, v) => { glyph(b, D5, s[0], x, y, v); glyph(b, D5, s[1], x + 4, y, v); };
+const smallTime = (b, S, y = 10, v = FULL, colon = true) => { small2(b, S.mm, 4, y, v); small2(b, S.ss, 14, y, v); if (colon) { px(b, 12, y + 1, v); px(b, 12, y + 3, v); } };
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const pts = (n, seed) => { const r = rng(seed), out = []; while (out.length < n) { const x = (r() * N) | 0, y = (r() * N) | 0; if (inMask(x, y)) out.push([x, y, r()]); } return out; };
+const SCATTER = pts(140, 7), BURST = Array.from({length: 70}, (_, k) => { const r = rng(k * 97 + 5); return [r() * TAU, 0.5 + r() * 0.9]; });
+
+/* ================= styles =================
+   countdown(b, S): S = {left, set, frac (left/set), sub (0..1 inside the second), mm, ss, t}
+   timesup(b, T):   T = {t (ms), beat (beats since start, 1 beat = 1 s, synced to the sound), ph (0..1 inside the beat)} */
+const STYLES = {
+A: { name: "INSTRUMENT PLATE", note: "Baseline: the time as a specimen inside a measured ring. Rings, thirds and ticks, one LED wide.",
+ count: [
+  ["PLATE", "Minutes over seconds; the edge ring is the time left, the elapsed part a dashed guide.", (b, S) => { ring(b, S.frac, DIM, GUIDE, true); bigTime(b, S); }],
+  ["SECOND HAND", "One big number with a single bright LED stepping round the edge once a minute.", (b, S) => {
+    [0, 1/3, 2/3].forEach(f => px(b, ...polar(f * TAU, 12), GUIDE)); bigOne(b, S, FULL, 4); smallTime(b, S, 16, DIM);
+    const i = RING[Math.floor(((60 - +S.ss) % 60) / 60 * RING.length)]; b[i] = FULL; }],
+  ["THIRDS", "The edge split into three arcs with gaps; the current third blinks each second.", (b, S) => {
+    const cur = Math.max(0, Math.ceil(S.frac * 3) - 1);
+    RING.forEach((i, k) => { const f = k / RING.length; if ((f * 3) % 1 > .94 || f >= S.frac) return;
+      const v = Math.floor(f * 3) === cur ? (S.sub < .5 ? DIM : GUIDE) : DIM; if (v > b[i]) b[i] = v; });
+    bigTime(b, S); }],
+  ["TWELVE TICKS", "Twelve two-LED ticks like a clock face; ticks go out as the time runs down.", (b, S) => {
+    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, v = k / 12 < S.frac ? DIM : GUIDE; px(b, ...polar(a, 11.6), v); px(b, ...polar(a, 10.4), v); }
+    smallTime(b, S, 10); }],
+  ["RULE", "Small time over a horizontal tick rule, solid for the time left, dashed behind.", (b, S) => {
+    smallTime(b, S, 6);
+    for (let x = 3; x <= 21; x++) { const f = (x - 3) / 18, on = f <= S.frac; px(b, x, 16, on ? DIM : ((x & 1) ? 0 : GUIDE)); if ((x - 3) % 3 === 0) px(b, x, 15, on ? DIM : GUIDE); if ((x - 3) % 9 === 0) px(b, x, 14, on ? DIM : GUIDE); }
+    const hx = 3 + Math.round(S.frac * 18); px(b, hx, 17, FULL); px(b, hx, 18, FULL); }],
+  ["ARC AND NODE", "An inner arc for the time left that ends in a bright node, the time small in the middle.", (b, S) => {
+    circle(b, 10, GUIDE, 1); arc(b, 10, 0, S.frac, DIM); const [x, y] = polar(S.frac * TAU, 10); px(b, x, y, FULL); px(b, x + 1, y, GUIDE); px(b, x - 1, y, GUIDE); px(b, x, y + 1, GUIDE); px(b, x, y - 1, GUIDE);
+    smallTime(b, S, 10); }],
+  ["CLOSING GUIDE", "A dashed guide circle that shrinks toward the centre as time runs out.", (b, S) => { circle(b, 1.5 + S.frac * 10.5, GUIDE, 1); bigTime(b, S); }],
+  ["SIDE SCALE", "A ruler down the left edge that empties from the top; the time sits to its right.", (b, S) => {
+    for (let y = 5; y <= 19; y++) { const f = (19 - y) / 14, on = f <= S.frac; px(b, 4, y, on ? DIM : GUIDE); if (y % 2 === 1) px(b, 3, y, on ? DIM : GUIDE); }
+    big2(b, S.mm, 8, 3, FULL); big2(b, S.ss, 8, 13, FULL); }],
+  ["TWO RINGS", "The outer ring is the whole timer, an inner ring the current minute; the time sits small inside.", (b, S) => {
+    ring(b, S.frac, DIM, GUIDE, true); arc(b, 8, 0, (+S.ss + 1 - S.sub) / 60, DIM); circle(b, 8, GUIDE, 1); smallTime(b, S, 10); }],
+  ["COLON BEAT", "Small time with a colon that blinks every second, inside the time-left ring.", (b, S) => {
+    ring(b, S.frac, DIM); small2(b, S.mm, 4, 10, FULL); small2(b, S.ss, 14, 10, FULL); if (S.sub < .5) { px(b, 12, 11, FULL); px(b, 12, 13, FULL); } }],
+ ],
+ up: [
+  ["RINGS OUT", "Guide rings grow out from the centre each beat; 00 00 shows between pulses.", (b, T) => { circle(b, T.ph * 13, GUIDE); if (T.ph >= .5) bigTime(b, ZERO); }],
+  ["BLINK", "00 00 blinks on the beat inside a fully lit edge ring.", (b, T) => { ring(b, 1, DIM); if (T.ph < .5) bigTime(b, ZERO); }],
+  ["CHASE", "A bright ten-LED segment chases round the edge with a fading tail.", (b, T) => {
+    const head = Math.floor(T.t / 1000 * 1.5 * RING.length) % RING.length;
+    for (let k = 0; k < 10; k++) b[RING[(head - k + RING.length) % RING.length]] = Math.max(GUIDE, FULL - k * 360); bigTime(b, ZERO, DIM); }],
+  ["THIRDS FLASH", "The three thirds of the ring light in turn, three per beat.", (b, T) => {
+    const t = Math.floor(T.ph * 3); RING.forEach((i, k) => { const f = k / RING.length; if ((f * 3) % 1 > .94) return; b[i] = Math.floor(f * 3) === t ? FULL : GUIDE; }); smallTime(b, ZERO, 10, DIM); }],
+  ["NEGATIVE", "On alternate beats the whole disc lights and the digits are cut out of it.", (b, T) => {
+    if (Math.floor(T.beat) % 2) { disc(b, 13, DIM); bigTime(b, ZERO, 0, "cut"); } else bigTime(b, ZERO); }],
+  ["RINGS IN", "Rings start at the edge and close in on the centre each beat.", (b, T) => { circle(b, (1 - T.ph) * 12, DIM); circle(b, ((1.5 - T.ph) % 1) * 12, GUIDE); smallTime(b, ZERO, 10); }],
+  ["TICK BURST", "Twelve radial ticks shoot out from the centre on every beat.", (b, T) => {
+    const r1 = T.ph * 12, r0 = Math.max(0, r1 - 3); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; line(b, ...polar(a, r0), ...polar(a, r1), T.ph < .7 ? FULL : DIM); } }],
+  ["SPINNING THIRD", "A third of the ring spins once per beat; an inner arc spins the other way.", (b, T) => {
+    const s = T.t / 1000 % 1; arc(b, 12, s, s + 1/3, FULL); arc(b, 9, 1 - s, 1 - s + 1/4, DIM); smallTime(b, ZERO, 10); }],
+  ["HEARTBEAT", "Two quick flashes of the ring, then a pause, like a pulse.", (b, T) => {
+    const on = T.ph < .1 || (T.ph > .2 && T.ph < .3); if (on) ring(b, 1, FULL); if (on) circle(b, 11, DIM); smallTime(b, ZERO, 10, DIM); }],
+  ["DRAW ON", "The ring draws itself clockwise in one beat, then erases in the next.", (b, T) => {
+    const k = T.beat % 2, f = k < 1 ? k : 1, from = k < 1 ? 0 : k - 1; RING.forEach((i, j) => { const p = j / RING.length; if (p >= from && p <= f) b[i] = FULL; }); bigTime(b, ZERO); }],
+ ]},
+B: { name: "REFERENCE SHEET", note: "Pushed: the matrix becomes an instrument. Crosshairs, scales, needles, node chains, scatter fields and scopes.",
+ count: [
+  ["RADAR", "A crosshair and range rings with a sweep that turns once a minute, leaving a trail.", (b, S) => {
+    line(b, 0, 12, 24, 12, GUIDE, 1); line(b, 12, 0, 12, 24, GUIDE, 1); circle(b, 5, GUIDE, 1); circle(b, 9, GUIDE, 1);
+    const a = ((60 - +S.ss) % 60 + (1 - S.sub)) / 60 * TAU; for (let k = 0; k < 4; k++) line(b, C, C, ...polar(a - k * .07, 11.5), k ? GUIDE + 300 * (3 - k) : FULL);
+    smallTime(b, S, 17, FULL); }],
+  ["NEEDLE GAUGE", "A full tick scale round the edge and a needle pointing at the time left.", (b, S) => {
+    RING.forEach((i, k) => b[i] = k % 2 ? GUIDE : DIM); for (let q = 0; q < 4; q++) { px(b, ...polar(q * TAU / 4, 10.5), DIM); px(b, ...polar(q * TAU / 4, 9.5), DIM); }
+    line(b, C, C, ...polar(S.frac * TAU, 9), FULL); px(b, C, C, FULL); smallTime(b, S, 16, DIM); }],
+  ["NODE CHAIN", "A zigzag chain of six nodes; nodes go dark one by one and a pulse runs along the links.", (b, S) => {
+    const P = [[5,9],[9,14],[12,9],[15,14],[19,9],[19,17]]; for (let k = 0; k < P.length - 1; k++) line(b, ...P[k], ...P[k+1], GUIDE);
+    const pk = Math.min(P.length - 2, Math.floor(S.sub * (P.length - 1))), pf = S.sub * (P.length - 1) - pk; px(b, P[pk][0] + (P[pk+1][0] - P[pk][0]) * pf, P[pk][1] + (P[pk+1][1] - P[pk][1]) * pf, DIM);
+    P.forEach(([x, y], k) => { const on = k / P.length < S.frac; px(b, x, y, on ? FULL : GUIDE); if (on) [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a, c]) => px(b, x + a, y + c, GUIDE)); });
+    smallTime(b, S, 3, DIM, false); }],
+  ["SCATTER FIELD", "A field of dots that thins out as time runs down, twinkling each second, under the time.", (b, S) => {
+    SCATTER.forEach(([x, y, r], k) => { if (k / SCATTER.length < S.frac) px(b, x, y, (r + S.sub) % 1 < .3 ? DIM : GUIDE); }); bigTime(b, S); }],
+  ["BAR CHART", "An axis with a staircase of bars stepping each second; the seconds read on top.", (b, S) => {
+    line(b, 4, 19, 20, 19, DIM); line(b, 4, 8, 4, 19, DIM); for (let y = 9; y <= 19; y += 2) px(b, 3, y, DIM);
+    const m = +S.mm; for (let y = 0; y < Math.min(m, 6); y++) px(b, 2, 18 - y * 2, FULL);
+    for (let k = 0; k < 7; k++) { const h = ((+S.ss - k + 60) % 10) + 1, x = 6 + k * 2; line(b, x, 18, x, 18 - h, k ? DIM : FULL); }
+    small2(b, S.ss, 9, 2, FULL); }],
+  ["OSCILLOSCOPE", "A wave on a ruled axis whose height shrinks with the time left; the time reads below.", (b, S) => {
+    line(b, 0, 9, 24, 9, GUIDE, 1); for (let x = 2; x < 24; x += 4) px(b, x, 10, GUIDE);
+    const amp = 1 + S.frac * 4.5; for (let x = 0; x < N; x++) px(b, x, 9 - Math.sin(x * .55 - S.t / 180) * amp, DIM);
+    smallTime(b, S, 17); }],
+  ["GLOBE", "A wireframe sphere turning behind the time, like the plate diagrams.", (b, S) => {
+    circle(b, 11.5, GUIDE); for (const dy of [-6, 0, 6]) { const w = Math.sqrt(132 - dy * dy); line(b, C - w, C + dy, C + w, C + dy, GUIDE, 1); }
+    for (let k = 0; k < 3; k++) { const rx = Math.abs(Math.cos(S.t / 900 + k * 1.05)) * 11; for (let a = 0; a < TAU; a += .05) px(b, C + Math.sin(a) * rx, C - Math.cos(a) * 11.4, DIM); }
+    bigTime(b, S); }],
+  ["PLATE FRAME", "Registration corners, centre ticks and a seconds strip frame the time like a printed plate.", (b, S) => {
+    for (const [x, y, sx, sy] of [[5,5,1,1],[19,5,-1,1],[5,19,1,-1],[19,19,-1,-1]]) { px(b, x, y, DIM); px(b, x + sx, y, DIM); px(b, x, y + sy, DIM); }
+    px(b, 12, 1, DIM); px(b, 12, 23, GUIDE); px(b, 1, 12, DIM); px(b, 23, 12, DIM);
+    bigTime(b, S); const n = Math.round(+S.ss / 59 * 9); for (let k = 0; k < 9; k++) if (k < n) px(b, 8 + k, 23, DIM); }],
+  ["RADAR STAR", "A six-axis star whose points are the four digits and the time left; the time reads below.", (b, S) => {
+    const cy = 9; const vals = [S.mm[0], S.mm[1], S.ss[0], S.ss[1]].map(Number).concat([S.frac * 9, S.sub * 9]);
+    const P = vals.map((v, k) => { const a = k / 6 * TAU; line(b, C, cy, C + Math.sin(a) * 7, cy - Math.cos(a) * 7, GUIDE, 1); return [C + Math.sin(a) * (1.5 + v * .6), cy - Math.cos(a) * (1.5 + v * .6)]; });
+    P.forEach((p, k) => { line(b, ...p, ...P[(k + 1) % 6], DIM); px(b, ...p, FULL); }); smallTime(b, S, 18); }],
+  ["TWIN LADDERS", "Two side ladders with moving markers, minutes on the left and seconds on the right.", (b, S) => {
+    for (let y = 6; y <= 18; y++) { px(b, 2, y, (y & 1) ? GUIDE : DIM); px(b, 22, y, (y & 1) ? GUIDE : DIM); }
+    const my = 18 - Math.round(Math.min(1, S.frac) * 12), sy = 18 - Math.round((+S.ss / 59) * 12);
+    px(b, 3, my, FULL); px(b, 4, my, FULL); px(b, 21, sy, FULL); px(b, 20, sy, FULL); bigTime(b, S); }],
+ ],
+ up: [
+  ["RADAR PING", "A fast sweep with a fading trail and a range ring pinging out on each beat.", (b, T) => {
+    line(b, 0, 12, 24, 12, GUIDE, 1); line(b, 12, 0, 12, 24, GUIDE, 1); circle(b, T.ph * 12.5, DIM);
+    const a = T.t / 1000 * TAU * 2; for (let k = 0; k < 6; k++) line(b, C, C, ...polar(a - k * .1, 12), k ? Math.max(GUIDE, FULL - k * 600) : FULL); }],
+  ["SCATTER BURST", "Seventy particles burst out from the centre on every beat and fade at the edge.", (b, T) => {
+    BURST.forEach(([a, s]) => { const r = T.ph * 13 * s; px(b, ...polar(a, r), r < 6 ? FULL : r < 10 ? DIM : GUIDE); }); }],
+  ["NODE CASCADE", "A lattice of nodes and links lights in a wave from the centre outward.", (b, T) => {
+    for (let y = 2; y <= 22; y += 4) for (let x = 2; x <= 22; x += 4) { if (!inMask(x, y)) continue; const d = Math.hypot(x - C, y - C) / 14, on = Math.abs(d - T.ph) < .14;
+      px(b, x, y, on ? FULL : DIM); if (x + 4 <= 22) line(b, x + 1, y, x + 3, y, on ? DIM : GUIDE); if (y + 4 <= 22) line(b, x, y + 1, x, y + 3, on ? DIM : GUIDE); } }],
+  ["SPIKE SCOPE", "A ruled scope trace with a spike on each beat that scrolls off to the left.", (b, T) => {
+    line(b, 0, 12, 24, 12, GUIDE, 1); for (let x = 0; x < N; x += 3) { px(b, x, 13, GUIDE); }
+    for (let x = 0; x < N; x++) { const u = (T.ph * 1.6 - (x - 4) / 20); const spike = u > 0 && u < .25 ? Math.sin(u / .25 * Math.PI * 3) * 9 * (1 - u / .25) : 0; px(b, x, 12 - spike, FULL); } }],
+  ["EQUALIZER", "Nine bars jump to the beat over a baseline, with a held peak above each.", (b, T) => {
+    line(b, 3, 20, 21, 20, DIM); const r = rng(Math.floor(T.t / 125) + 3), r2 = rng(Math.floor(T.t / 1000) + 11);
+    for (let k = 0; k < 9; k++) { const x = 4 + k * 2, h = Math.round((r() * .7 + .3) * (1 - T.ph * .5) * 14), pk = Math.round(r2() * 4 + 12); line(b, x, 19, x, 19 - h, DIM); px(b, x, 19 - Math.max(h + 1, pk * (1 - T.ph * .3)), FULL); } }],
+  ["TARGET LOCK", "Crosshair lines close in from the edges while a ring shrinks, then lock and flash.", (b, T) => {
+    const k = Math.min(1, T.ph / .7), g = 12 * (1 - k);
+    line(b, 0, 12, 12 - g, 12, DIM); line(b, 24, 12, 12 + g, 12, DIM); line(b, 12, 0, 12, 12 - g, DIM); line(b, 12, 24, 12, 12 + g, DIM);
+    circle(b, 2 + 9 * (1 - k), FULL); if (T.ph > .7 && T.ph < .85) disc(b, 3, FULL); }],
+  ["GLOBE SPIN", "The wireframe globe spins fast on the beat, meridians bright, latitudes dim.", (b, T) => {
+    circle(b, 11.5, DIM); for (const dy of [-8, -4, 0, 4, 8]) { const w = Math.sqrt(132 - dy * dy); line(b, C - w, C + dy, C + w, C + dy, GUIDE); }
+    for (let k = 0; k < 4; k++) { const rx = Math.abs(Math.cos(T.t / 160 + k * .785)) * 11; for (let a = 0; a < TAU; a += .05) px(b, C + Math.sin(a) * rx, C - Math.cos(a) * 11.4, FULL); } }],
+  ["SCAN", "A scan line sweeps down one beat and across the next, leaving a short trail.", (b, T) => {
+    const v = Math.floor(T.beat) % 2, p = T.ph * 24; for (let k = 0; k < 4; k++) { const q = Math.round(p - k); if (q < 0) continue;
+      v ? line(b, q, 0, q, 24, k ? GUIDE : FULL) : line(b, 0, q, 24, q, k ? GUIDE : FULL); } }],
+  ["SPIRAL", "Two spiral arms wind round the centre, bright at the tips.", (b, T) => {
+    const rot = T.t / 1000 * TAU * .75; for (let arm = 0; arm < 2; arm++) for (let r = 0; r < 12; r += .25) px(b, ...polar(rot + arm * Math.PI + r * .45, r), r > 9 ? FULL : DIM); }],
+  ["INTERFERENCE", "Two sets of dashed rings drift past each other and make moving moiré.", (b, T) => {
+    const o = Math.sin(T.t / 500) * 4; for (let r = 2; r < 18; r += 3) { circle(b, r, GUIDE, 1, C - o, C); circle(b, r, DIM, 1, C + o, C); } }],
+ ]},
+C: { name: "QUIET PLATE", note: "Quieter: as few LEDs as possible, dim by default, one bright point at a time.",
+ count: [
+  ["ONE NUMBER", "Only minutes, then seconds in the last minute. Nothing else lit.", (b, S) => bigOne(b, S)],
+  ["ORBIT DOT", "A single LED on the edge marks the time left; the minutes sit small and dim.", (b, S) => { b[RING[Math.min(RING.length - 1, Math.floor(S.frac * RING.length))]] = FULL; small2(b, S.mm === "00" ? S.ss : S.mm, 9, 10, DIM); }],
+  ["SMALL TIME", "The time in small digits at low brightness, and nothing else.", (b, S) => smallTime(b, S, 10, DIM)],
+  ["FAINT ARC", "Only the time left as a faint edge arc, with one bright LED at its end.", (b, S) => { ring(b, S.frac, GUIDE); b[RING[Math.max(0, Math.ceil(S.frac * RING.length) - 1)]] = FULL; }],
+  ["MINUTE DOTS", "One dot per minute left in a row; under a minute, one dot per ten seconds.", (b, S) => {
+    const m = +S.mm, n = m ? Math.min(m, 10) : Math.ceil(+S.ss / 10); for (let k = 0; k < n; k++) px(b, 12 - (n - 1) + k * 2, 12, k === n - 1 && S.sub < .5 ? FULL : DIM); }],
+  ["HORIZON", "One horizontal line that shortens toward the centre as time runs out.", (b, S) => { const h = S.frac * 11; line(b, C - h, 12, C + h, 12, DIM); px(b, C - h, 12, FULL); px(b, C + h, 12, FULL); }],
+  ["LOW CORNER", "Small dim time near the bottom and one LED at the top that blinks each second.", (b, S) => { smallTime(b, S, 16, DIM); if (S.sub < .5) px(b, 12, 2, FULL); }],
+  ["COLUMN", "A single dim column in the middle that sinks as time runs out, its top lit.", (b, S) => { const h = Math.round(S.frac * 20); for (let k = 0; k < h; k++) px(b, 12, 22 - k, GUIDE); px(b, 12, 22 - h, FULL); }],
+  ["CHANGING DIGIT", "Minutes and seconds glow faintly; only the digit that just changed flashes bright.", (b, S) => {
+    bigTime(b, S, GUIDE); if (S.sub < .3) glyph(b, D9, S.ss[1], 13, 13, FULL); }],
+  ["ABACUS", "Four columns of dots, one per digit, each as tall as its digit.", (b, S) => {
+    [S.mm[0], S.mm[1], S.ss[0], S.ss[1]].map(Number).forEach((v, k) => { const x = [6, 9, 15, 18][k]; for (let j = 0; j < v; j++) px(b, x, 19 - j, j === v - 1 ? FULL : GUIDE); px(b, x, 20, DIM); }); }],
+ ],
+ up: [
+  ["SLOW PULSE", "A small disc swells from the centre and fades over two beats.", (b, T) => { const p = (T.beat % 2) / 2; disc(b, p * 5, p < .7 ? DIM : GUIDE); }],
+  ["RING BREATH", "The edge ring alone, breathing from faint to bright over three seconds.", (b, T) => ring(b, 1, GUIDE + (FULL - GUIDE) * (.5 - .5 * Math.cos(T.t / 3000 * TAU)))],
+  ["SMALL BLINK", "Small 00:00 blinking on the beat.", (b, T) => { if (T.ph < .5) smallTime(b, ZERO, 10); }],
+  ["TWO DOTS", "Two LEDs at opposite edges taking turns on each beat.", (b, T) => { const k = Math.floor(T.beat) % 2; px(b, k ? 3 : 21, 12, FULL); px(b, k ? 21 : 3, 12, GUIDE); }],
+  ["HORIZON LINE", "A line grows out from the centre in one beat and draws back in the next.", (b, T) => { const k = T.beat % 2, h = (k < 1 ? k : 2 - k) * 11.5; line(b, C - h, 12, C + h, 12, DIM); }],
+  ["TOP MARK", "A short arc at the top of the ring pulsing on the beat.", (b, T) => arc(b, 12, .96, 1.04, T.ph < .4 ? FULL : GUIDE)],
+  ["SLOW FILL", "The disc fills faintly from the bottom over three seconds, then clears.", (b, T) => { const lvl = 24 - (T.t % 3000) / 3000 * 25; each((i, x, y) => { if (y >= lvl) b[i] = GUIDE; }); }],
+  ["LONE ORBIT", "One LED circles the edge once per beat.", (b, T) => { b[RING[Math.floor(T.ph * RING.length) % RING.length]] = FULL; }],
+  ["FADING ZEROS", "Big 00 00 fading slowly in and out.", (b, T) => bigTime(b, ZERO, Math.max(1, (.5 - .5 * Math.cos(T.t / 2000 * TAU)) * FULL))],
+  ["PLUS", "A small plus sign in the centre, blinking on the beat.", (b, T) => { if (T.ph < .5) { line(b, 10, 12, 14, 12, FULL); line(b, 12, 10, 12, 14, FULL); } }],
+ ]},
+};
+const ZERO = {mm: "00", ss: "00"};
+
+/* ================= page + renderer ================= */
+const out = document.getElementById("out"), cards = [];
+for (const [key, dir] of Object.entries(STYLES)) {
+  const sec = document.createElement("section"); sec.className = "dir"; sec.id = key;
+  sec.innerHTML = `<div class="dir-head"><span class="tab">- ${key} -</span><h2>${dir.name}</h2><p>${dir.note}</p></div>`;
+  for (const [kind, list, title] of [["count", dir.count, "COUNTDOWN"], ["up", dir.up, "TIME'S UP"]]) {
+    const h = document.createElement("h3"); h.textContent = `${title} · 10`; sec.appendChild(h);
+    const g = document.createElement("div"); g.className = "grid"; sec.appendChild(g);
+    list.forEach(([name, desc, fn], k) => {
+      const id = `${key}${kind === "count" ? "C" : "T"}${String(k + 1).padStart(2, "0")}`;
+      const c = document.createElement("article"); c.className = "card";
+      c.innerHTML = `<canvas width="400" height="400" role="img" aria-label="${id} ${name}: ${desc}"></canvas><div class="n"><b>${id}</b><span>${name}</span></div><p>${desc}</p>`;
+      g.appendChild(c); cards.push({kind, fn, cv: c.querySelector("canvas"), visible: false});
+    });
+  }
+  out.appendChild(sec);
+}
+// dot sprites, 32 brightness steps
+const LV = 32, SPR = [];
+for (let l = 0; l < LV; l++) { const s = document.createElement("canvas"); s.width = s.height = 16; const g = s.getContext("2d");
+  const k = l / (LV - 1), c = l ? Math.round(40 + Math.pow(k, .55) * 202) : 30; g.fillStyle = `rgb(${c},${c},${c})`; g.beginPath(); g.arc(8, 8, 6.2, 0, TAU); g.fill(); SPR.push(s); }
+const level = v => v <= 0 ? 0 : Math.max(1, Math.round(Math.sqrt(Math.min(v, FULL) / FULL) * (LV - 1)));
+function draw(cv, b) { const g = cv.getContext("2d"), s = cv.width / N; g.clearRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < N * N; i++) if (MASK[i]) g.drawImage(SPR[level(b[i])], (i % N) * s, ((i / N) | 0) * s, s, s); }
+const io = new IntersectionObserver(es => es.forEach(e => { const c = cards.find(c => c.cv === e.target); c.visible = e.isIntersecting; }), {rootMargin: "100px"});
+cards.forEach(c => io.observe(c.cv));
+
+const SET = 90; let speed = 5, paused = false, clock = 0, last = performance.now(), wall = 0, lastDraw = 0;
+const clockEl = document.getElementById("clock");
+document.querySelectorAll("[data-speed]").forEach(btn => btn.addEventListener("click", () => {
+  speed = +btn.dataset.speed; document.querySelectorAll("[data-speed]").forEach(x => x.setAttribute("aria-pressed", String(x === btn))); }));
+const pb = document.getElementById("pause"); pb.addEventListener("click", () => { paused = !paused; pb.setAttribute("aria-pressed", String(paused)); pb.textContent = paused ? "PLAY" : "PAUSE"; });
+const buf = new Float32Array(N * N);
+function loop(now) {
+  const dt = Math.min(100, now - last); last = now;
+  if (!paused) { clock = (clock + dt * speed / 1000) % SET; wall += dt; }
+  if (now - lastDraw >= 33) { lastDraw = now;
+    const leftF = SET - clock, left = Math.ceil(leftF - 1e-9), sub = 1 - (leftF - Math.floor(leftF)) % 1;
+    const S = {left, set: SET, frac: leftF / SET, sub: sub >= 1 ? 0 : sub, mm: String(Math.floor(left / 60)).padStart(2, "0"), ss: String(left % 60).padStart(2, "0"), t: wall};
+    const T = {t: wall, beat: wall / 1000, ph: (wall % 1000) / 1000};
+    clockEl.textContent = `${S.mm}:${S.ss}`;
+    for (const c of cards) { if (!c.visible) continue; buf.fill(0); try { c.fn(buf, c.kind === "count" ? S : T); } catch (e) { console.error(e); } draw(c.cv, buf); }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(t => { last = t; loop(t); });
+})();
+</script>
+</body>
+</html>

@@ -330,8 +330,22 @@ def build(weight_name, wght, w, out_dir):
     s = Shape(); s.M(SB + i0(w), -w); s.L(SB + i0(w), CAP * 0.24)
     paths["quotesingle"] = outline(s, w, 0); adv["quotesingle"] = round(w + 2 * SB)
     cmap[ord("'")] = "quotesingle"; cmap[0x2019] = "quotesingle"
+    dots_glyph("periodcentered", [0xB7], round(2 * r + 2 * SB), [(r + SB, CAP * 0.55)])
+    m, mc = 150, CAP * 0.55   # multiply: a small X on the hyphen's centre line
+    s = Shape(); s.M(SB, mc - m); s.L(SB + 2 * m, mc + m); s.M(SB + 2 * m, mc - m); s.L(SB, mc + m)
+    paths["multiply"] = outline(s, w, 0); adv["multiply"] = 2 * m + 2 * SB; cmap[0xD7] = "multiply"
+    bw = 130   # square brackets, cap height, flat ends
+    s = Shape(); s.M(SB + bw, i0(w)); s.L(SB + i0(w), i0(w)); s.L(SB + i0(w), CAP - i0(w)); s.L(SB + bw, CAP - i0(w))
+    paths["bracketleft"] = outline(s, w, 0); adv["bracketleft"] = bw + 2 * SB; cmap[ord("[")] = "bracketleft"
+    s = Shape(); s.M(SB, i0(w)); s.L(SB + bw - i0(w), i0(w)); s.L(SB + bw - i0(w), CAP - i0(w)); s.L(SB, CAP - i0(w))
+    paths["bracketright"] = outline(s, w, 0); adv["bracketright"] = bw + 2 * SB; cmap[ord("]")] = "bracketright"
+    aw = 420   # arrow: hyphen line with a 45 degree head
+    s = Shape(); s.M(SB, mc); s.L(SB + aw - i0(w), mc)
+    s.M(SB + aw - 150, mc - 150); s.L(SB + aw - i0(w), mc); s.L(SB + aw - 150, mc + 150)
+    paths["arrowright"] = outline(s, w, 0); adv["arrowright"] = aw + 2 * SB; cmap[0x2192] = "arrowright"
 
-    order = [".notdef", "space"] + list(names.values()) + list(CAPS_W) + ["colon", "period", "hyphen", "slash", "quotesingle"]
+    order = [".notdef", "space"] + list(names.values()) + list(CAPS_W) + ["colon", "period", "hyphen", "slash", "quotesingle",
+             "periodcentered", "multiply", "bracketleft", "bracketright", "arrowright"]
     charstrings = {}
     for n in order:
         if n in paths:
