@@ -131,6 +131,13 @@ All app code is in `app/src/com/glyphcountdown/app/`. These are the files most c
 
 The website hero image (`docs/assets/matrix-countdown.svg`) is ten real frames from `MatrixRenderer`, animated with CSS. The page has no scripts. The fonts are subset WOFF2 copies of the app's Doto and Space Mono.
 
+### Redesign typeface: Parallax Compass
+
+The redesign (branch `redesign`) uses **Parallax Compass**, the app's own typeface. `tools/make_font.py` draws it from scratch out of lines and ellipses. It isn't derived from Furion or any other font file. The script needs `pip install fonttools skia-pathops` and writes `ParallaxCompass-{Thin,Light,Regular,Bold,Black}.otf`.
+
+- **Shipping it (do this with the first redesigned screen):** commit the built `.otf` files to `app/assets/fonts/`, and change `build.sh` to copy `.otf` as well as `.ttf`. Today it copies only `*.ttf`. The build and CI don't run the script.
+- **Whenever `make_font.py` changes,** rerun it and recommit the fonts, so the committed `.otf` files always match the script.
+
 ## How changes were tested
 
 Every fix was first reproduced against the current code, then checked against a fixed set of scenarios. Simulation alone missed real sensor behaviour twice; a recording from the phone found the answer.
