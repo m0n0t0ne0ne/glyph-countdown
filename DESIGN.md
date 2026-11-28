@@ -305,7 +305,7 @@ Each theme is a set of variations on the foundation above. Anything not listed i
 - **Type:** Display Thin 88 sp.
 - **Labels:** one folder tab per surface.
 - **Accent:** green Pause and a running node. Magenta only on time's up.
-- **Matrix defaults:** countdown `AC01 Plate`, time's up `AT01 Rings out`.
+- **Matrix defaults:** countdown `AC01` Plate, time's up `AT01` Rings out. Any style in any group can still be picked.
 
 ### B · Reference
 - **Ground:** Sheet (light) or Plate (dark) with the 16 dp graph-paper grid.
@@ -316,7 +316,7 @@ Each theme is a set of variations on the foundation above. Anything not listed i
 - **Unit picker:** chips on a flow line with nodes.
 - **Widget:** a half-dial gauge with a needle; the time below at 34%.
 - **Time's up:** a radar plate (above).
-- **Matrix defaults:** countdown `BC02 Needle gauge`, time's up `BT01 Radar ping`.
+- **Matrix defaults:** countdown `BC01` Radar, time's up `BT01` Radar ping. Any style in any group can still be picked.
 
 ### C · Quiet
 - **Ground and frame:** flat, no frame. Margins 32 dp, slot gaps 24 dp.
@@ -327,7 +327,7 @@ Each theme is a set of variations on the foundation above. Anything not listed i
 - **Rows:** one shortcut row on the timer screen.
 - **Widget:** the time, one line, SET and a dot.
 - **Time's up:** one breathing magenta ring.
-- **Matrix defaults:** countdown `CC01 One number`, time's up `CT02 Ring breath`.
+- **Matrix defaults:** countdown `CC09` Changing digit, time's up `CT09` Fading zeros. Any style in any group can still be picked.
 
 ### Where B differs structurally, and how to handle it
 A and C are mostly the same structure with parts switched off: C is a subset of A. B is a superset that adds things A and C don't have. There are six places where that matters:
@@ -369,9 +369,38 @@ The rear matrix is a monochrome LED grid with values from 0 to 4095: 25 × 25 ma
 | Guides and construction | 500, often every other LED |
 | Ground | 0 |
 
-- **Styles:** 60 candidate styles (10 countdown and 10 time's up per theme) are in `docs/design/matrix-styles.html`, with IDs like `AC01` and `BT05`. The owner hasn't picked yet. The theme sets the default style; the style pickers stay in Settings, list every style grouped by theme, and keep what the user chose even when the theme changes.
-- **Type:** the digits are the Compass skeletons rasterised to one-LED strokes. 6 × 9 on the Phone (3), shown as MM over SS, and 3 × 5 for small layouts. They're hand-corrected, stored as fixed tables, and never anti-aliased.
-- **Readability floor, all themes:** the time is always at 4095 and everything else at 1400 or lower whenever the time is shown. A style may hide the time (C does), but it may never draw it at the same brightness as the apparatus around it.
+### Style picker
+
+Settings keeps two pickers, **Countdown style** and **Time's up animation**, as it does today. Both list the same four groups in this order. **Any theme can use any style.** The theme only sets the default, and a style the user picked by hand stays when the theme changes. Previews of every style are in `docs/design/matrix-styles.html`.
+
+**Classic** keeps twelve 2.3 styles for their behaviour and redraws them in the new style. Each keeps the same motion, the same shape and the same loop length as 2.3 (4 s, or 6 s for Totem, before sound sync). Their saved values stay the 2.3 names, so a user on one of them keeps it.
+
+| Group | Countdown | Time's up |
+| --- | --- | --- |
+| **Classic** (from 2.3, redrawn) | Ring, Pie, Iris, Tide, Radar | Tide, Totem, Lattice, Moiré, Weave, Glyph, Knot |
+| **Instrument** | `AC01` Plate, `AC02` Second hand, `AC05` Rule, `AC07` Closing guide, `AC08` Side scale | `AT01` Rings out, `AT05` Negative, `AT09` Heartbeat |
+| **Reference** | `BC01` Radar, `BC05` Bar chart, `BC06` Oscilloscope, `BC09` Radar star, `BC10` Twin ladders | `BT01` Radar ping, `BT05` Equalizer, `BT07` Globe spin |
+| **Quiet** | `CC09` Changing digit | `CT09` Fading zeros |
+
+That's 16 countdown styles and 14 time's-up animations. Dropped: the 2.3 countdowns Spokes, Ticks, Orbit, Big, Spiral and Rings; the 2.3 time's-up animations Default, Contour, Kaleido and Pulse; and the 42 new candidates that weren't picked. A few names repeat (Radar is both Classic and `BC01`, and Tide is both a Classic countdown and a Classic time's-up animation), so the picker always shows the group with the name, and new styles save their ID (`BC01`), not their name.
+
+**How Classic is redrawn:**
+- **Countdowns:** Compass digits instead of the 2.3 square digits. Ring and Radar show MM:SS in 3 × 5 Compass digits with the time at 4095, Ring's draining band at 1400, and Radar's hand at 1400 over a field at 500. Pie, Iris and Tide fill their shape at 1400 and use 6 × 9 Compass digits: the digits are cut out (off) inside the shape and lit at 4095 outside it, which keeps 2.3's "numbers invert" behaviour.
+- **Time's up:** the 2.3 shape maths is unchanged (`MorphEngine`). Only the drawing changes: shape edges at 4095, shape interiors at 1400, and a dashed guide ring at 500 behind everything.
+
+**Defaults by theme:**
+
+| Theme | Countdown | Time's up |
+| --- | --- | --- |
+| A · Instrument | `AC01` Plate | `AT01` Rings out |
+| B · Reference | `BC01` Radar | `BT01` Radar ping |
+| C · Quiet | `CC09` Changing digit | `CT09` Fading zeros |
+
+A new install starts with its theme's defaults. Someone updating from 2.3 keeps their style if it's one of the twelve Classic ones. If it was dropped (for example Spokes or the old Default), they move to their theme's default.
+
+### Drawing rules
+- **Type:** new styles draw digits as Compass skeletons rasterised to one-LED strokes: 6 × 9 on the Phone (3), shown as MM over SS, and 3 × 5 for small layouts. They're hand-corrected, stored as fixed tables, and never anti-aliased. This applies to Classic too.
+- **Readability floor:** in new styles, the time is always at 4095 and everything else at 1400 or lower whenever the time is shown. There are two deliberate exceptions. `CC09`'s digits rest at 500, and the digit that just changed flashes to 4095. In Classic Pie, Iris and Tide, the digits are cut out of the lit shape, so they read as dark one-LED strokes on 1400 while time remains. That's the 2.3 behaviour and it's weaker to read, so check it on the phone first.
 - **Phone (4a) Pro (13 × 13):** each style needs a 13 × 13 version. Until one is drawn, a style falls back to one 2-digit number 7 LEDs tall (minutes, or seconds in the last minute).
 - **Frame rate:** update only on change: once a second while counting, or at the animation's rhythm during time's up.
 

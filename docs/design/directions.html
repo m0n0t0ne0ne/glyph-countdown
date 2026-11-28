@@ -120,7 +120,7 @@ const DIRS = [
   diff:[["STATUS","Baseline. Unchanged from DESIGN.md and the design board."],["DIAL","60 ticks, longer ticks at thirds, dashed set guide, solid time-left arc with an end node."],["LABELS","One folder tab per surface, unit chips, a status node."],["ACCENT","Green Pause and running node. Magenta only on time's up."],["GROUND","Plain Paper and Plate."]]},
  {id:"B", name:"REFERENCE SHEET", tag:"PUSHED",
   sum:"Pushed hard into the reference sheets: every surface becomes an instrument plate full of scales, registration marks and diagram lines.",
-  diff:[["GROUND","Graph-paper grid on the grey Sheet tone and on Plate, like the diagram sheets. Registration corners on every surface."],["DIAL","Double scale: numbered minute ring plus 120 fine ticks, crosshair, 30° radial guides, a needle and a second, inner set ring."],["LABELS","Stacked folder tabs and bracketed captions with real values, like [ SET 35:00 ] and [ LEFT 0.71 ]."],["FLOW","Unit chips joined by a flow line with nodes, like the flow diagrams."],["INK","Plate uses the two-ink look of the engineering plates: white line work with magenta construction lines."],["WIDGET","Dark instrument plate with a half-dial gauge, needle and scale."],["TIME'S UP","Radar plate: spinning sweep, crosshair, scale ring and magenta pulses."]]},
+  diff:[["GROUND","Graph-paper grid on the grey Sheet tone and on Plate, like the diagram sheets. Registration corners on every surface."],["DIAL","Double scale: numbered minute ring plus 120 fine ticks, crosshair, 30° radial guides, a needle and a second, inner set ring."],["LABELS","Stacked folder tabs and bracketed captions with real values, like [ SET 35:00 ] and [ LEFT 0.71 ]."],["FLOW","Unit chips joined by a flow line with nodes, like the flow diagrams."],["INK","Plate uses the two-ink look of the engineering plates: white line work with magenta construction lines, kept thin, dashed or at 70% so magenta still means time's up (the Two-Ink Rule)."],["WIDGET","Instrument plate with a half-dial gauge, needle and scale, on Sheet in light and on Plate in dark, like the app."],["TIME'S UP","Radar plate: spinning sweep, crosshair, scale ring and magenta pulses."]]},
  {id:"C", name:"QUIET PLATE", tag:"QUIETER",
   sum:"Stripped back: much more empty paper, a single ring, almost no labels, and green used as a dot rather than a button.",
   diff:[["DIAL","No ticks and no set guide: one hairline ring and the 2 dp time-left arc."],["LABELS","No folder tabs on the timer. Unit picker is plain text with an underline."],["ACCENT","Green appears only as one small running dot. Start and Pause are outline pills."],["SETTINGS","One row shown, more space between rows."],["WIDGET","Just the time and one line: no tab, no ticks."],["TIME'S UP","One magenta ring breathing slowly. No pulses, no extra labels."],["SPACE","Larger margins and gaps throughout."]]},
@@ -139,7 +139,7 @@ function dialB(plate){
   s+=`<circle cx="${C}" cy="${C}" r="108" fill="none" stroke="var(--ink)" stroke-width="1"/>`;
   for(let i=0;i<12;i++){const [x1,y1]=P(A(i/12),36),[x2,y2]=P(A(i/12),96);s+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${con}" stroke-width=".8" stroke-dasharray="2 3"/>`}
   s+=`<circle cx="${C}" cy="${C}" r="96" fill="none" stroke="${con}" stroke-dasharray="4 4"/><circle cx="${C}" cy="${C}" r="36" fill="none" stroke="${con}" stroke-dasharray="3 3"/>`;
-  s+=`<line x1="${C-140}" y1="${C}" x2="${C+140}" y2="${C}" stroke="${con}" stroke-width=".8"/><line x1="${C}" y1="${C-140}" x2="${C}" y2="${C+140}" stroke="${con}" stroke-width=".8"/>`;
+  s+=`<line x1="${C-140}" y1="${C}" x2="${C+140}" y2="${C}" stroke="${con}" stroke-width=".8" stroke-opacity=".7"/><line x1="${C}" y1="${C-140}" x2="${C}" y2="${C+140}" stroke="${con}" stroke-width=".8" stroke-opacity=".7"/>`;
   s+=arc(96,FR,'var(--ink)',2)+arc(84,1,'var(--soft)',1,'stroke-dasharray="1 4"');
   const [nx,ny]=P(A(FR),116);s+=`<line x1="${C}" y1="${C}" x2="${f(nx)}" y2="${f(ny)}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${C}" cy="${C}" r="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`;
   const e=P(A(FR),96);s+=`<circle cx="${f(e[0])}" cy="${f(e[1])}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`;
@@ -166,7 +166,7 @@ function timer(d,theme){
    <div class="quiet-chips"><span>HR</span><span class="on">MIN</span><span>SEC</span></div>
    <div style="height:18px"></div><span class="qstart">PAUSE</span><div style="height:26px"></div>${toggles(1)}`;
 }
-function widget(d){
+function widget(d,theme='paper'){
   if(d==='A') return `<div class="wall"><div class="widget paper"><span class="tab" style="justify-self:start">- LEFT -</span><div class="wt">03:20</div>
    <svg viewBox="0 0 204 14" width="100%" height="14" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:31},(_,i)=>{const x=1+i*202/30,a=i/30<=2/3;return `<line x1="${f(x)}" y1="${i%10?6:0}" x2="${f(x)}" y2="14" stroke="var(--ink)" stroke-width="${i%10?1:1.5}" stroke-opacity="${a?1:.4}"/>`}).join('')}<line x1="1" y1="13" x2="${f(1+202*2/3)}" y2="13" stroke="var(--ink)" stroke-width="2"/></svg>
    <div class="foot"><span class="label" style="color:var(--muted)">SET 05:00</span><span class="label" style="display:flex;gap:7px;align-items:center">RUNNING<span class="node go"></span></span></div></div></div>`;
@@ -174,9 +174,9 @@ function widget(d){
     for(let i=0;i<=30;i++){const a=Math.PI+i/30*Math.PI,l=i%5?5:10;g+=`<line x1="${f(cx+Math.cos(a)*R)}" y1="${f(cy+Math.sin(a)*R)}" x2="${f(cx+Math.cos(a)*(R-l))}" y2="${f(cy+Math.sin(a)*(R-l))}" stroke="var(--ink)" stroke-width="${i%5?.8:1.3}"/>`;
       if(i%10===0){g+=`<text x="${f(cx+Math.cos(a)*(R+9))}" y="${f(cy+Math.sin(a)*(R+9))}" font-family="Parallax Compass" font-size="7.5" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">${['05','2.5','0'][i/10]??''}</text>`}}
     const na=Math.PI+(2/3)*Math.PI;
-    g+=`<path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="var(--ink)" stroke-width="1.3"/><path d="M${cx-60} ${cy}A60 60 0 0 1 ${f(cx+Math.cos(na)*60)} ${f(cy+Math.sin(na)*60)}" fill="none" stroke="var(--magenta)" stroke-width="2"/>
+    g+=`<path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="var(--ink)" stroke-width="1.3"/><path d="M${cx-60} ${cy}A60 60 0 0 1 ${f(cx+Math.cos(na)*60)} ${f(cy+Math.sin(na)*60)}" fill="none" stroke="var(--ink)" stroke-width="2"/>
       <line x1="${cx-R-6}" y1="${cy}" x2="${cx+R+6}" y2="${cy}" stroke="var(--soft)"/><line x1="${cx}" y1="${cy}" x2="${f(cx+Math.cos(na)*(R-4))}" y2="${f(cy+Math.sin(na)*(R-4))}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`;
-    return `<div class="wall"><div class="widget plate grid-paper" style="grid-template-rows:auto 1fr auto"><span class="reg tl"></span><span class="reg tr"></span><span class="reg bl"></span><span class="reg br"></span>
+    return `<div class="wall" style="padding:16px 0"><div class="widget ${theme==='plate'?'plate':'sheetbg'} grid-paper" style="grid-template-rows:auto 1fr auto;width:min(212px,100%)" aria-label="B widget, ${theme==='plate'?'Plate (dark)':'Paper (light)'}"><span class="reg tl"></span><span class="reg tr"></span><span class="reg bl"></span><span class="reg br"></span>
      <div class="foot" style="padding:2px 4px 0"><span class="tab" style="font-size:10px;padding:5px 12px 4px">- LEFT -</span><span class="bracket">[ 2×2 ]</span></div>
      <div style="position:relative"><svg viewBox="0 0 204 110" width="100%" aria-hidden="true">${g}</svg><div style="position:absolute;left:0;right:0;bottom:4px;text-align:center;font:300 34px/1 var(--pc)">03:20</div></div>
      <div class="foot" style="padding:0 4px 2px"><span class="bracket">[ SET 05:00 ]</span><span class="label" style="display:flex;gap:6px;align-items:center;font-size:10px">RUN<span class="node go"></span></span></div></div></div>`}
@@ -210,7 +210,7 @@ DIRS.forEach(D=>{
     <div class="panels">
       <div class="panel"><span class="cap">TIMER · PAPER</span><div class="stage ${paperCls}" ${pad}>${timer(D.id,'paper')}</div></div>
       <div class="panel"><span class="cap">TIMER · PLATE</span><div class="stage ${plateCls}" ${pad}>${timer(D.id,'plate')}</div></div>
-      <div class="panel"><span class="cap">2×2 WIDGET</span><div class="stage paper" style="align-content:center">${widget(D.id)}</div></div>
+      <div class="panel"><span class="cap">2×2 WIDGET${B?' · PAPER AND PLATE':''}</span><div class="stage paper" style="align-content:center">${B?widget('B','paper')+widget('B','plate'):widget(D.id)}</div></div>
       <div class="panel"><span class="cap">TIME'S UP</span><div class="stage ${plateCls}" ${pad}>${timesup(D.id)}</div></div>
     </div>`;
   main.appendChild(s);
