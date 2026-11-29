@@ -15,15 +15,15 @@
 </p>
 
 <p align="center">
-  <img src="docs/design/timer-screen.png" width="620" alt="The Parallax timer screen three ways: setting 1 h 17 min with the face as the dial, typing 7800 on the keypad (rolled over to 1 h 18 min), and counting down">
-  <img src="docs/design/countdown-styles.gif" width="420" alt="Ten countdown styles running together on the Glyph Matrix">
+  <img src="docs/design/timer-screen.png" width="620" alt="The Parallax timer screen three ways: setting 30 min on the dial, typing 7800 on the keypad (rolled over to 1 h 18 min), and counting down">
+  <img src="docs/design/countdown-styles.gif" width="420" alt="All ten countdown styles running together on the Glyph Matrix: Ring, Pie, Iris, Tide, Spokes, Ticks, Radar, Protractor, Depth and Plan">
 </p>
 
 > **Unofficial app.** Not made, endorsed or supported by Nothing Technology Limited. See [Trademarks](#trademarks).
 
 ## How it works
 
-1. **Set the time:** the face is the dial. It shows a live preview of the Glyph Matrix in your countdown style; drag round the ring of thirds to set the hours, minutes or seconds you picked, with a light haptic tick at each step. Or tap the picked unit again and type the time, as in Google Clock: digits fill in from the right (7800 becomes 1 h 18 min). Up to 23 h 59 min 59 s. Tap **00** beside Start to clear it back to 00:00:00.
+1. **Set the time:** the face is the dial. It shows a live preview of the Glyph Matrix in your countdown style, drawn as a disc as deep as the time left; drag round its ring of ticks to set the hours, minutes or seconds you picked, with a light haptic tick at each step. Or tap the picked unit again and type the time, as in Google Clock: digits fill in from the right (7800 becomes 1 h 18 min). Up to 23 h 59 min 59 s. Tap **00** beside Start to clear it back to 00:00:00.
 2. **Flip it face down:** with the app open, lay the phone face down and the timer starts. The matrix lights at once, even with the screen still on.
 3. **Watch the back:** the time left sits inside a ring that drains clockwise. Close the app and it keeps going, with a live notification (Pause, Resume, Reset).
 4. **Time's up:** the matrix plays your animation in step with your alarm sound, at alarm volume, for up to 3 minutes.
@@ -51,7 +51,7 @@
 More pictures of each feature are on the [website](https://m0n0t0ne0ne.github.io/glyph-countdown/).
 
 <p align="center">
-  <img src="docs/design/times-up-page.png" width="820" alt="The Time's up page: a pinned preview with play button, animation and sound lists, sync, dimming, vibrate and Pick up to dismiss, beside the Settings screen">
+  <img src="docs/design/times-up-page.png" width="820" alt="The Time's up page in light with a pinned preview and Animation and Sound folded away, the animation list open with live previews, and Settings in dark">
 </p>
 
 ## Install

@@ -167,15 +167,15 @@ footer nav{display:flex;flex-wrap:wrap;gap:16px}
       <p>No buttons to hunt for on the back. The phone's own sensors do the work: where it's lying, which way up, and whether you've picked it up.</p>
     </div>
     <ol class="steps">
-      <li><h3>Set the time</h3><p>The face is the dial: a live preview of the Glyph Matrix in your countdown style. Drag round its ring to set the hours, minutes or seconds, or tap a unit twice and type the time, Google Clock style (7800 becomes 1 h 18 min). Up to 23 h 59 min 59 s.</p></li>
+      <li><h3>Set the time</h3><p>The face is the dial: a live preview of the Glyph Matrix in your countdown style, drawn as a disc as deep as the time left. Drag round its ring of ticks to set the hours, minutes or seconds, or tap a unit twice and type the time, Google Clock style (7800 becomes 1 h 18 min). Up to 23 h 59 min 59 s.</p></li>
       <li><h3>Flip it face down</h3><p>With the app open, lay the phone face down and the timer starts. The matrix lights at once, even with the screen still on.</p></li>
       <li><h3>Watch the back</h3><p>The time left sits inside a ring that drains clockwise. Close the app and it keeps going, with a live notification.</p></li>
       <li><h3>Time's up</h3><p>The matrix plays your animation in step with your alarm sound, at alarm volume, for up to 3 minutes.</p></li>
       <li><h3>Pick it up</h3><p>Lift the phone off the table, or turn its screen on, and the alarm stops. Knocks and the alarm's own vibration don't count.</p></li>
     </ol>
     <figure>
-      <img src="design/timer-screen.png" width="1390" height="963" loading="lazy" alt="The timer screen three ways: setting the time with the face as the dial, typing 7800 on the keypad (rolled over to 1 h 18 min), and counting down">
-      <figcaption>Setting the time on the face, typing 7800, and counting down.</figcaption>
+      <img src="design/timer-screen.png" width="1400" height="1100" loading="lazy" alt="The timer screen three ways: setting 30 min on the dial, typing 7800 on the keypad (rolled over to 1 h 18 min), and counting down, the time drawn as an extruded solid whose depth is the time left">
+      <figcaption>Setting the time on the dial, typing 7800, and counting down.</figcaption>
     </figure>
   </div>
 </section>
@@ -188,7 +188,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:16px}
       <p>On the Phone (3)'s 25 × 25 matrix it shows H:MM from an hour up, then MM:SS. The Phone (4a) Pro's 13 × 13 matrix shows one number: hours, minutes, or seconds in the last minute.</p>
     </div>
     <figure class="small">
-      <img src="design/countdown-styles.gif" width="736" height="356" loading="lazy" alt="Ten countdown styles running together: Pie, Iris, Tide, Spokes, Ticks, Orbit, Big, Spiral, Radar and Rings">
+      <img src="design/countdown-styles.gif" width="1032" height="360" loading="lazy" alt="All ten countdown styles running together: Ring, Pie, Iris, Tide, Spokes, Ticks, Radar, Protractor, Depth and Plan">
       <figcaption>The ten countdown styles, drawn by the app's own code.</figcaption>
     </figure>
 
@@ -201,7 +201,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:16px}
       <div class="dark"><h3>Dark</h3><ul><li>While you use the screen (you can switch this off)</li><li>In a pocket or bag, sitting or walking</li><li>Face up on a table, where the matrix faces down</li></ul></div>
     </div>
     <figure class="mid">
-      <img src="design/settings-screen-off.png" width="1320" height="940" loading="lazy" alt="Settings with Countdown style and Only when screen is off, beside six cases showing when the Glyph Matrix lights">
+      <img src="design/settings-screen-off.png" width="1700" height="1100" loading="lazy" alt="Settings with Only when screen is off, beside six cases showing when the Glyph Matrix lights: on in your hand with the screen off and face-down on a table; off while you use the screen, face-up, and in a pocket or bag">
       <figcaption>When the Glyph Matrix lights, and when it stays dark.</figcaption>
     </figure>
   </div>
@@ -211,7 +211,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:16px}
   <div class="wrap">
     <div class="col">
       <h2>Time's up</h2>
-      <p>Everything that happens when the timer ends is on one page, with a preview pinned at the top that plays your choices together with the real sound.</p>
+      <p>Everything that happens when the timer ends is on one page, with a preview pinned at the top that plays your choices together with the real sound. Animation and Sound fold open when you want them, so the rest shows at a glance.</p>
       <ul class="plain">
         <li><strong>Animation:</strong> the flashing ring, or one of ten: Kaleido, Tide, Totem, Lattice, Moiré, Weave, Glyph, Knot, and the drafting animations Explode and Ruler.</li>
         <li><strong>Sound:</strong> your phone's Nothing sounds or its alarm sounds.</li>
@@ -222,13 +222,13 @@ footer nav{display:flex;flex-wrap:wrap;gap:16px}
       </ul>
     </div>
     <figure>
-      <img src="design/times-up-page.png" width="2850" height="1500" loading="lazy" alt="The Time's up page: a pinned preview with play button, animation chips, sound lists, sync, dimming, vibrate and Pick up to dismiss, beside the Settings screen">
+      <img src="design/times-up-page.png" width="1400" height="1100" loading="lazy" alt="The Time's up page in light with a pinned preview, Animation and Sound folded away, sync, dimming and vibrate; the animation list open with live previews; and Settings in dark">
       <figcaption>The Time's up page, and Settings.</figcaption>
     </figure>
     <div class="pair">
       <figure>
-        <img src="design/times-up-animations.gif" width="736" height="356" loading="lazy" alt="Ten Glyph Matrix animations looping: Contour, Kaleido, Tide, Pulse, Totem, Lattice, Moiré, Weave, Glyph and Knot">
-        <figcaption>The ten time's-up animations.</figcaption>
+        <img src="design/times-up-animations.gif" width="1032" height="360" loading="lazy" alt="Every time's-up animation looping: Default, Kaleido, Tide, Totem, Lattice, Moiré, Weave, Glyph, Knot, Explode and Ruler">
+        <figcaption>Every time's-up animation, drawn by the app's own code.</figcaption>
       </figure>
       <figure>
         <img src="design/stutter-sync.gif" width="680" height="300" loading="lazy" alt="Totem, Knot and Kaleido synced to a three-note sound: on each note the animation snaps back, holds and plays on, while the brightness flashes and steps down">
@@ -251,7 +251,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:16px}
         <figcaption>The three widget sizes, in dark and light.</figcaption>
       </figure>
       <figure>
-        <img src="design/light-and-dark-themes.png" width="2100" height="1410" loading="lazy" alt="Settings in light theme with the Theme picker, beside the timer screen in light and in dark">
+        <img src="design/light-and-dark-themes.png" width="1400" height="1100" loading="lazy" alt="Settings and the timer screen on the light drafting pad, beside the timer screen on the dark pad">
         <figcaption>Light and dark themes.</figcaption>
       </figure>
     </div>
