@@ -9,12 +9,13 @@ Parallax (formerly Glyph Countdown) is an Android countdown timer for the Nothin
 - **Repository:** `m0n0t0ne0ne/glyph-countdown`, default branch `main`. Use this repo, not the old `miesesk` one.
 - **Website:** https://m0n0t0ne0ne.github.io/glyph-countdown/, served by GitHub Pages from `/docs` on `main`.
 - **Releases:** https://github.com/m0n0t0ne0ne/glyph-countdown/releases/latest. The APK is named `Parallax-<version>.apk` (`GlyphCountdown-…` up to 1.5.2).
-- **Current release:** **2.4** (versionCode 25): the app's screens redrawn on the widgets' Isometric Pad (Matrix Dial timer screen, ruled settings), retinted by the widget colour (designed with the Impeccable skill; direction contracts in `.impeccable/surfaces/`, system in `DESIGN.md`).
+- **Current release:** **2.4.1** (versionCode 26): the app's screens redrawn on the widgets' Isometric Pad (Matrix Dial timer screen, ruled settings), retinted by the widget colour (designed with the Impeccable skill; direction contracts in `.impeccable/surfaces/`, system in `DESIGN.md`).
 - **Stack:** plain Java, with no Gradle and no Android Studio. `setup-deps.sh` downloads pinned build tools into `deps/`, and `build.sh` builds `out/Parallax.apk`. Nothing's Glyph Matrix SDK is downloaded at build time and is never committed, because its licence forbids redistributing it.
 - **Signing certificate SHA-256:** `a22a650d43425496555e814f387403d5d5b95fe1cd9e70519c030388654439e7`. The real key lives only in the repo's GitHub secrets. Never create or commit a `release.jks`.
 
 | Version | Change |
 | --- | --- |
+| 2.4.1 | Widget colour offers every wallpaper colour, greys kept grey (`WidgetColours.tone`); the red accent stays Plain's whatever the colour; digit spacing follows the digits (`IsoPad.adv`: centred colon, narrow 1) |
 | 2.4 | App redrawn as the Isometric Pad (`Pad.java` kit, `Palette` retinted from the widget colour); Matrix Dial timer screen; Time's up folds Animation and Sound, animations listed with live previews; new matrix styles Protractor, Depth, Plan and animations Explode, Ruler; removed styles Orbit, Big, Spiral, Rings and animations Contour, Pulse; new Cube app icon |
 | 2.3 | Isometric Pad widgets (`IsoPad.java`); Widget colour retints the drawing; 2×2 / 2×1 tap zones: time toggles, the rest opens the app |
 | 2.2.1 | Widget colour reads the wallpaper colours from `WallpaperColors.toString()` (`getMainColors()` is a blocked hidden API) |

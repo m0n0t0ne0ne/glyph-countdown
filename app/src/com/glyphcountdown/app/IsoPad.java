@@ -42,14 +42,16 @@ final class IsoPad {
             if (dark) { c.pad = 0xFF14191B; c.ink = 0xFFE9EEF0; c.grid = 0xFF24434D; c.back = 0xFF4F8797; c.acc = 0xFFFF7A52; c.sub = 0xFF8E9AA0; }
             else { c.pad = 0xFFEEF2F3; c.ink = 0xFF1F2427; c.grid = 0xFFA9D3E0; c.back = 0xFF7FB3C4; c.acc = 0xFFD64B2A; c.sub = 0xFF5A6468; }
         } else {
-            float[] hsl = WidgetColours.hsl(colour);
-            float h = hsl[0], s = Math.max(.45f, Math.min(.75f, hsl[1] + .15f));
+            // the accent (the Z dimension, the picked unit) stays Plain's red-orange whatever the colour;
+            // greys stay grey, with their own lightness
+            float[] t = WidgetColours.tone(colour);
+            float h = t[0], s = t[1], k = t[2];
             if (dark) {
                 c.pad = WidgetColours.fromHsl(h, .15f, .09f); c.ink = 0xFFE9EEF0; c.grid = WidgetColours.fromHsl(h, .35f, .24f);
-                c.back = WidgetColours.fromHsl(h, s, .48f); c.acc = WidgetColours.fromHsl(h, s, .66f); c.sub = 0xFF8E9AA0;
+                c.back = WidgetColours.fromHsl(h, s, .48f + k); c.acc = 0xFFFF7A52; c.sub = 0xFF8E9AA0;
             } else {
                 c.pad = WidgetColours.fromHsl(h, .18f, .95f); c.ink = 0xFF1F2427; c.grid = WidgetColours.fromHsl(h, .45f, .80f);
-                c.back = WidgetColours.fromHsl(h, s, .62f); c.acc = WidgetColours.fromHsl(h, s, .40f); c.sub = 0xFF5A6468;
+                c.back = WidgetColours.fromHsl(h, s, .62f + k); c.acc = 0xFFD64B2A; c.sub = 0xFF5A6468;
             }
         }
         return c;
@@ -138,9 +140,32 @@ final class IsoPad {
             {0, 0, 1, 0}, {1, 0, 1, 1}, {1, 1, 1, 2}, {0, 2, 1, 2}, {0, 1, 0, 2}, {0, 0, 0, 1}, {0, 1, 1, 1}}; // a..g
     private static final String[] DIG = {"abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"};
 
+    /**
+     * Spacing follows the characters shown, so there is never a hole: a digit advances its width
+     * plus a gap; a 1 is a single stroke, so it takes only the gap; the colon's dots sit at
+     * COLON_DOT from where the next digit starts, with the same gap either side.
+     */
+    static final float DIGIT_ADV = 1.45f, ONE_ADV = .45f, COLON_ADV = .35f, COLON_DOT = -.05f;
+
+    static float adv(char ch) { return ch == ':' ? COLON_ADV : ch == '1' ? ONE_ADV : DIGIT_ADV; }
+
+    /** Where character i starts. */
+    static float at(String t, int i, float s) {
+        float x = 0;
+        for (int k = 0; k < i; k++) x += adv(t.charAt(k)) * s;
+        return x;
+    }
+
+    /** The left and right of character i's visible strokes. */
+    static float left(String t, int i, float s) { return at(t, i, s) + (t.charAt(i) == ':' ? COLON_DOT * s : 0); }
+    static float right(String t, int i, float s) {
+        char ch = t.charAt(i);
+        return at(t, i, s) + (ch == ':' ? COLON_DOT : ch == '1' ? 0 : 1) * s;
+    }
+
     static float width(String t, float s) {
         float w = 0;
-        for (char ch : t.toCharArray()) w += ch == ':' ? .55f * s : 1.45f * s;
+        for (char ch : t.toCharArray()) w += adv(ch) * s;
         return w - .45f * s;
     }
 
@@ -171,20 +196,21 @@ final class IsoPad {
                 dot.setColor(withAlpha(inks[i], alpha));
                 if (ch == ':') {
                     if (pass == 2) {
-                        cv.drawCircle(x + .15f * s, y0 + .6f * s, fw * .8f, dot);
-                        cv.drawCircle(x + .15f * s, y0 + 1.4f * s, fw * .8f, dot);
+                        cv.drawCircle(x + COLON_DOT * s, y0 + .6f * s, fw * .8f, dot);
+                        cv.drawCircle(x + COLON_DOT * s, y0 + 1.4f * s, fw * .8f, dot);
                     }
-                    x += .55f * s;
+                    x += COLON_ADV * s;
                     continue;
                 }
+                float lx = ch == '1' ? x - s : x;   // a 1's strokes sit on the left of its slot
                 for (char sg : DIG[ch - '0'].toCharArray()) {
                     float[] q = SEG[sg - 'a'];
-                    float ax = x + q[0] * s, ay = y0 + q[1] * s, bx = x + q[2] * s, by = y0 + q[3] * s;
+                    float ax = lx + q[0] * s, ay = y0 + q[1] * s, bx = lx + q[2] * s, by = y0 + q[3] * s;
                     if (pass == 0 && d > .3f) cv.drawLine(ax + dx, ay + dy, bx + dx, by + dy, back);
                     if (pass == 1 && d > .3f) { cv.drawLine(ax, ay, ax + dx, ay + dy, conn); cv.drawLine(bx, by, bx + dx, by + dy, conn); }
                     if (pass == 2) cv.drawLine(ax, ay, bx, by, front);
                 }
-                x += 1.45f * s;
+                x += adv(ch) * s;
             }
         }
     }

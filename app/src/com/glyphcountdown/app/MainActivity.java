@@ -482,7 +482,7 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
             String r = raw();
             int n = typed.length();
             boolean tooBig = typedSeconds() > 86399;
-            t.text = r.substring(0, 2) + ":" + r.substring(2, 4) + ":" + r.substring(4, 6);
+            t.setText(r.substring(0, 2) + ":" + r.substring(2, 4) + ":" + r.substring(4, 6));
             t.inks = new int[8];
             for (int i = 0, d = 0; i < 8; i++) {
                 if (i == 2 || i == 5) { t.inks[i] = pal.faint; continue; }
@@ -494,7 +494,7 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         } else {
             long secs = st.displaySeconds();
             long hh = secs / 3600, mm = secs % 3600 / 60, ss = secs % 60;
-            t.text = two(hh) + ":" + two(mm) + ":" + two(ss);
+            t.setText(two(hh) + ":" + two(mm) + ":" + two(ss));
             int ink = done ? pal.alarm : mode == TimerState.PAUSE ? pal.sub : pal.ink;
             t.inks = new int[8];
             java.util.Arrays.fill(t.inks, ink);
@@ -603,17 +603,24 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
             for (View v : hit) if (v != null) { v.setClickable(on || typing); v.setEnabled(on || typing); }
         }
 
+        /** The size fits the widest time (88:88:88); the spacing and centring follow the digits shown. */
         private void geometry(int w) {
             float zRoom = 18 * dp;
             s = Math.min(40 * dp, (w - zRoom) / (IsoPad.width("88:88:88", 1) + .6f * .866f));
-            float tw = IsoPad.width("88:88:88", s);
+            float tw = IsoPad.width(text, s);
             x0 = (w - tw - .6f * s * .866f - zRoom) / 2 + zRoom * .25f;
             top = .6f * s * .5f + 6 * dp;
-            for (int i = 0; i < 3; i++) centres[i] = x0 + i * (2 * 1.45f * s + .55f * s) + 1.225f * s;
+            for (int i = 0; i < 3; i++) centres[i] = x0 + (IsoPad.left(text, 3 * i, s) + IsoPad.right(text, 3 * i + 1, s)) / 2;
             bounds[0] = 0;
-            bounds[1] = x0 + 2 * 1.45f * s + .15f * s;
-            bounds[2] = bounds[1] + 2 * 1.45f * s + .55f * s;
+            bounds[1] = x0 + IsoPad.left(text, 2, s);
+            bounds[2] = x0 + IsoPad.left(text, 5, s);
             bounds[3] = w;
+        }
+
+        void setText(String t) {
+            if (t.equals(text)) return;
+            text = t;
+            requestLayout();   // the tap areas follow the digits
         }
 
         @Override protected void onMeasure(int ws, int hs) {

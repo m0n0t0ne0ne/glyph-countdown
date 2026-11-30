@@ -19,31 +19,58 @@ import java.util.List;
 final class WidgetColours {
     private WidgetColours() {}
 
-    /** Up to 6 of the wallpaper's most colourful main colours, at least 20° apart in hue. */
+    /**
+     * Every colour the wallpaper reports (home screen, then lock screen if it differs), greys
+     * included: colourful ones first, then the greys from light to dark. Only colours that would
+     * look the same once tuned for the widgets are dropped, so each swatch is a different result.
+     */
     static List<Integer> fromWallpaper(Context c) {
         List<Integer> out = new ArrayList<>();
         try {
-            WallpaperColors wc = WallpaperManager.getInstance(c).getWallpaperColors(WallpaperManager.FLAG_SYSTEM);
-            if (wc == null) return out;
-            List<Integer> main = mainColours(wc);
-            // most colourful first; near-greys are skipped
-            Collections.sort(main, new Comparator<Integer>() {
+            WallpaperManager wm = WallpaperManager.getInstance(c);
+            List<Integer> all = new ArrayList<>();
+            for (int which : new int[]{WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK}) {
+                WallpaperColors wc = wm.getWallpaperColors(which);
+                if (wc == null) continue;
+                for (int col : mainColours(wc)) if (!all.contains(col | 0xFF000000)) all.add(col | 0xFF000000);
+            }
+            Collections.sort(all, new Comparator<Integer>() {
                 @Override public int compare(Integer a, Integer b) {
-                    return Float.compare(chroma(b), chroma(a));
+                    boolean na = neutral(a), nb = neutral(b);
+                    if (na != nb) return na ? 1 : -1;
+                    return na ? Float.compare(hsl(b)[2], hsl(a)[2]) : Float.compare(chroma(b), chroma(a));
                 }
             });
-            for (int col : main) {
-                int argb = col | 0xFF000000;
-                if (chroma(argb) < 0.06f) continue;
-                boolean apart = true;
-                for (int k : out) if (hueDistance(hsl(k)[0], hsl(argb)[0]) < 20) { apart = false; break; }
-                if (apart) out.add(argb);
-                if (out.size() == 6) break;
+            for (int argb : all) {
+                boolean same = false;
+                for (int k : out) if (close(lit(k, true), lit(argb, true)) && close(lit(k, false), lit(argb, false))) { same = true; break; }
+                if (!same) out.add(argb);
+                if (out.size() == 8) break;
             }
         } catch (Throwable ignored) {
             // a live wallpaper or a locked-down launcher may not report colours
         }
         return out;
+    }
+
+    /** Two tuned colours a person couldn't tell apart in a swatch. */
+    static boolean close(int a, int b) {
+        return Math.abs(Color.red(a) - Color.red(b)) + Math.abs(Color.green(a) - Color.green(b))
+                + Math.abs(Color.blue(a) - Color.blue(b)) < 24;
+    }
+
+    /** A grey, near-black or near-white: too little colour to tune into a hue. */
+    static boolean neutral(int c) { return c != 0 && chroma(c) < 0.08f; }
+
+    /**
+     * The hue, saturation and lightness shift the drawing uses for a picked colour. Colours are
+     * brought to a lively saturation; greys keep only a hint of their tint, and keep some of their
+     * own lightness so a silver and a graphite stay different.
+     */
+    static float[] tone(int colour) {
+        float[] h = hsl(colour);
+        if (neutral(colour)) return new float[]{h[0], clamp(chroma(colour) * 2.5f, 0.03f, 0.2f), (h[2] - 0.5f) * 0.24f};
+        return new float[]{h[0], clamp(h[1] + 0.15f, 0.45f, 0.75f), 0};
     }
 
     /**
@@ -69,21 +96,24 @@ final class WidgetColours {
 
     /** Lit thirds on the dark or light card. */
     static int lit(int colour, boolean dark) {
-        float[] h = hsl(colour);
-        float s = clamp(h[1] + 0.15f, 0.45f, 0.75f);
-        return fromHsl(h[0], s, dark ? 0.72f : 0.38f);
+        float[] t = tone(colour);
+        return fromHsl(t[0], t[1], (dark ? 0.72f : 0.38f) + t[2]);
     }
 
     /** Empty thirds: the same hue, faint. */
     static int empty(int colour, boolean dark) {
-        float[] h = hsl(colour);
-        float s = Math.min(clamp(h[1] + 0.15f, 0.45f, 0.75f), 0.35f);
-        return fromHsl(h[0], s, dark ? 0.22f : 0.87f);
+        float[] t = tone(colour);
+        return fromHsl(t[0], Math.min(t[1], 0.35f), dark ? 0.22f : 0.87f);
     }
 
     /** A plain name for the colour, from its hue. */
     static String name(int colour) {
         if (colour == 0) return "Plain";
+        if (neutral(colour)) {
+            float[] h = hsl(colour);
+            boolean cool = chroma(colour) >= 0.02f && h[0] >= 180 && h[0] <= 300;
+            return h[2] > 0.7f ? "Silver" : h[2] > 0.45f ? "Grey" : cool ? "Slate" : "Graphite";
+        }
         float hue = hsl(colour)[0];
         int[] at = {0, 20, 40, 60, 95, 150, 180, 205, 230, 265, 290, 320, 345};
         String[] names = {"Red", "Coral", "Amber", "Olive", "Sage", "Green", "Teal", "Steel", "Blue", "Indigo", "Violet", "Plum", "Rose"};
@@ -94,7 +124,7 @@ final class WidgetColours {
 
     // ---- colour maths
 
-    private static float chroma(int c) {
+    static float chroma(int c) {
         float r = Color.red(c) / 255f, g = Color.green(c) / 255f, b = Color.blue(c) / 255f;
         return Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
     }
