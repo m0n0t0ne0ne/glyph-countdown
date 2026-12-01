@@ -11,8 +11,11 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Colours for the widgets' pills and ring, read from the home-screen wallpaper itself
- * (WallpaperColors, no permission needed), not from Nothing's or Android's theme colours.
+ * Colours for the widgets' pills and ring, read from the home-screen wallpaper itself, not from
+ * Nothing's or Android's theme colours: WallpaperColors (no permission needed) and, when Parallax
+ * can read the wallpaper (All files access, for Background › Blur), its own measure of the image.
+ * Android's extraction lumps a mostly grey wallpaper into one or two colours; reading the pixels
+ * finds its blacks, charcoals, greys and silvers too.
  * A picked colour is stored as-is and tuned per card: lighter on the dark widget, deeper on the
  * light one, so lit thirds always stand out.
  */
@@ -29,6 +32,8 @@ final class WidgetColours {
         try {
             WallpaperManager wm = WallpaperManager.getInstance(c);
             List<Integer> all = new ArrayList<>();
+            android.graphics.Bitmap screen = Frost.screen(c);   // null without wallpaper access
+            if (screen != null) for (int col : measured(wm, screen)) if (!all.contains(col)) all.add(col);
             for (int which : new int[]{WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK}) {
                 WallpaperColors wc = wm.getWallpaperColors(which);
                 if (wc == null) continue;
@@ -50,6 +55,50 @@ final class WidgetColours {
         } catch (Throwable ignored) {
             // a live wallpaper or a locked-down launcher may not report colours
         }
+        return out;
+    }
+
+    private static List<Integer> measured;
+    private static int measuredId = Integer.MIN_VALUE;
+
+    /**
+     * The wallpaper's own main colours: pixels binned 8 levels per channel, bins holding at least
+     * 2.5% of the image kept as their average colour, near-identical ones merged, most common first.
+     */
+    private static synchronized List<Integer> measured(WallpaperManager wm, android.graphics.Bitmap screen) {
+        int id = wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM);
+        if (measured != null && id == measuredId) return measured;
+        android.graphics.Bitmap small = android.graphics.Bitmap.createScaledBitmap(screen, 72,
+                Math.max(1, Math.round(72f * screen.getHeight() / screen.getWidth())), true);
+        int n = small.getWidth() * small.getHeight();
+        int[] px = new int[n];
+        small.getPixels(px, 0, small.getWidth(), 0, 0, small.getWidth(), small.getHeight());
+        small.recycle();
+        long[] cnt = new long[512], sr = new long[512], sg = new long[512], sb = new long[512];
+        for (int p : px) {
+            int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+            int k = (r >> 5) << 6 | (g >> 5) << 3 | (b >> 5);
+            cnt[k]++; sr[k] += r; sg[k] += g; sb[k] += b;
+        }
+        List<long[]> bins = new ArrayList<>();   // {count, r, g, b}
+        for (int k = 0; k < 512; k++)
+            if (cnt[k] >= n * 0.025) bins.add(new long[]{cnt[k], sr[k] / cnt[k], sg[k] / cnt[k], sb[k] / cnt[k]});
+        Collections.sort(bins, new Comparator<long[]>() {
+            @Override public int compare(long[] a, long[] b) { return Long.compare(b[0], a[0]); }
+        });
+        List<long[]> kept = new ArrayList<>();
+        for (long[] b : bins) {
+            long[] near = null;
+            for (long[] k : kept) if (Math.abs(k[1] - b[1]) + Math.abs(k[2] - b[2]) + Math.abs(k[3] - b[3]) < 30) { near = k; break; }
+            if (near == null) { kept.add(b.clone()); continue; }
+            long t = near[0] + b[0];   // merge into the more common one, weighted
+            for (int i = 1; i < 4; i++) near[i] = (near[i] * near[0] + b[i] * b[0]) / t;
+            near[0] = t;
+        }
+        List<Integer> out = new ArrayList<>();
+        for (long[] k : kept) out.add(Color.rgb((int) k[1], (int) k[2], (int) k[3]));
+        measured = out;
+        measuredId = id;
         return out;
     }
 
@@ -112,7 +161,10 @@ final class WidgetColours {
         if (neutral(colour)) {
             float[] h = hsl(colour);
             boolean cool = chroma(colour) >= 0.02f && h[0] >= 180 && h[0] <= 300;
-            return h[2] > 0.7f ? "Silver" : h[2] > 0.45f ? "Grey" : cool ? "Slate" : "Graphite";
+            // by lightness, so a wallpaper's several greys get different names ("Graphite" is
+            // left to the Nothing background of that name)
+            return h[2] > 0.82f ? "Pearl" : h[2] > 0.65f ? "Silver" : h[2] > 0.45f ? "Grey"
+                    : h[2] > 0.28f ? (cool ? "Slate" : "Smoke") : h[2] > 0.12f ? "Charcoal" : "Black";
         }
         float hue = hsl(colour)[0];
         int[] at = {0, 20, 40, 60, 95, 150, 180, 205, 230, 265, 290, 320, 345};

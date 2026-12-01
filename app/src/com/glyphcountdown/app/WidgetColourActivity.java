@@ -82,6 +82,14 @@ public class WidgetColourActivity extends Activity {
         List<Integer> lines = new ArrayList<>(wall);
         lines.add(0);
         grid(col, lines);
+        if (!wall.isEmpty() && !Frost.hasAccess()) {
+            TextView more = text("Android reports only a few of your wallpaper's colours. Allow wallpaper access (under Background › Blur) and Parallax reads them all.",
+                    12, GREY, Fonts.mono(this));
+            more.setLineSpacing(0, 1.3f);
+            LinearLayout.LayoutParams mm = new LinearLayout.LayoutParams(-1, -2);
+            mm.topMargin = px(12);
+            col.addView(more, mm);
+        }
         if (wall.isEmpty()) {
             TextView none = text("Your wallpaper didn't give any colours. Live wallpapers sometimes don't.", 12, GREY, Fonts.mono(this));
             none.setLineSpacing(0, 1.3f);
