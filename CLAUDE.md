@@ -131,9 +131,10 @@ All app code is in `app/src/com/glyphcountdown/app/`. These are the files most c
 | `TimesUpActivity.java`, `Prefs.java` | Time's up page and saved switches (all on by default except translucent widgets) |
 | `Widget*.java`, `WidgetRenderer.java`, `IsoPad.java` | Home-screen widgets. Since 2.3 `IsoPad` draws every size as the Isometric Pad: seven-segment line lettering extruded on an isometric grid, depth = time left, a red Z dimension and a LEFT / SET table on the 2×2. Tap zones: the time toggles, the rest opens the app (1×1 toggles anywhere). `WidgetColours` reads `WallpaperColors` and tunes the picked colour per card; `WidgetColourActivity` is the picker. Widgets can only receive taps: a swipe test on the Phone (3) showed sideways swipes go to the launcher and up/down swipes never reach the app. Previews come from `tools/make_previews.py`, the icon from `tools/make_icon.py` |
 | `.github/workflows/release.yml` | Auto-release on a version change, gated by the `release` environment |
-| `docs/` | Website (`index.html`, `assets/`), design images, release notes |
+| `docs/` | Website (`index.html`, `site.css`, `site.js`, clips in `media/`), design images, release notes |
+| `tools/render-clips/` | Renders the website's clips from the app's drawing code (`render.sh`; needs a JDK, Pillow and ffmpeg) |
 
-The website hero image (`docs/assets/matrix-countdown.svg`) is ten real frames from `MatrixRenderer`, animated with CSS. The page has no scripts. The fonts are subset WOFF2 copies of the app's Doto and Space Mono.
+The website (redesigned 2026-11-30, owner picked the "exploded assembly drawing" variation) is drawn on the Isometric Pad: an exploded drawing of widget, app face, sensors and Glyph Matrix, a parts list, then Details A to F. Its clips in `docs/media/` are rendered from the app's own drawing code by `tools/render-clips/render.sh` (matrix faces, time's-up animations, the 2×2 widget); `docs/media/app/` holds real phone screenshots, and `flow.mp4` is four of them played in order. The flip and pick-up scenes are CSS 3D illustrations, labelled as such. `docs/site.js` only plays clips while they're on screen, adds pause buttons and drives the face and animation pickers; the CSP allows scripts from the site itself only. The font is a subset WOFF of Space Mono. Direction contract: `.impeccable/surfaces/docs-index-html.md`.
 
 ## How changes were tested
 

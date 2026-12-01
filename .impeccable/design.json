@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T23:00:34+00:00",
+  "generatedAt": "2026-11-30T12:00:00+00:00",
   "title": "Design System: Parallax",
   "extensions": {
     "colorMeta": {
@@ -313,6 +313,70 @@
           "#F2B8B8",
           "#FAEBEB"
         ]
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Matrix Glass",
+        "canonical": "#0A0C0D",
+        "tonalRamp": [
+          "#0A0C0D",
+          "#1E2326",
+          "#353C40",
+          "#4E575C",
+          "#6E777C",
+          "#959CA0",
+          "#C1C6C8",
+          "#EEF0F1"
+        ],
+        "note": "Website only: the round dark lens behind rendered matrix clips."
+      },
+      "glass-dark": {
+        "role": "neutral",
+        "displayName": "Matrix Glass (dark)",
+        "canonical": "#050707",
+        "tonalRamp": [
+          "#050707",
+          "#1A1F20",
+          "#31393B",
+          "#4A5457",
+          "#6A7477",
+          "#929A9C",
+          "#BFC5C6",
+          "#EDF0F0"
+        ],
+        "note": "Website only."
+      },
+      "side": {
+        "role": "neutral",
+        "displayName": "Phone Side",
+        "canonical": "#5A6468",
+        "tonalRamp": [
+          "#1F2325",
+          "#343C3F",
+          "#4A5458",
+          "#5A6468",
+          "#7A8387",
+          "#9CA3A6",
+          "#C2C7C9",
+          "#EBEDEE"
+        ],
+        "note": "Website only: edge faces of the 3D CSS phone."
+      },
+      "side-dark": {
+        "role": "neutral",
+        "displayName": "Phone Side (dark)",
+        "canonical": "#3A4448",
+        "tonalRamp": [
+          "#1A1F21",
+          "#2A3235",
+          "#3A4448",
+          "#505B5F",
+          "#6F797D",
+          "#949C9F",
+          "#BEC4C6",
+          "#EAEDEE"
+        ],
+        "note": "Website only."
       }
     },
     "typographyMeta": {
@@ -351,6 +415,38 @@
       "group-label": {
         "displayName": "Group label",
         "purpose": "Names a swatch grid on Widget colour; not a header over rows."
+      },
+      "web-display": {
+        "displayName": "Web display",
+        "purpose": "The product name in the website title block, once."
+      },
+      "web-headline": {
+        "displayName": "Web headline",
+        "purpose": "Website section heads."
+      },
+      "web-title": {
+        "displayName": "Web title",
+        "purpose": "Detail sentence heads beside their callout letter."
+      },
+      "web-body": {
+        "displayName": "Web body",
+        "purpose": "Website base text; offer 18px, values 15px, lists 14px, footer 13px."
+      },
+      "web-lead": {
+        "displayName": "Web lead",
+        "purpose": "Section leads and detail paragraphs, capped at 56-60ch."
+      },
+      "web-button": {
+        "displayName": "Web button",
+        "purpose": "Website button labels in tracked caps."
+      },
+      "web-label": {
+        "displayName": "Web label",
+        "purpose": "Annotations, cues, row keys; picker chips at 0.12em."
+      },
+      "web-table-head": {
+        "displayName": "Web table head",
+        "purpose": "Parts list and revision table heads, title-block cell labels, in secondary ink."
       }
     },
     "shadows": [],
@@ -389,6 +485,36 @@
         "name": "press",
         "value": "grid at 40% alpha (0x66)",
         "purpose": "Ripple on every pressable."
+      },
+      {
+        "name": "web-sheet-border",
+        "value": "1.2px ink border + 0.8px ink outline offset 6px",
+        "purpose": "The website drawing sheet."
+      },
+      {
+        "name": "web-rule",
+        "value": "0.8px ink",
+        "purpose": "Website rows, title-block cells, detail sections, footer."
+      },
+      {
+        "name": "web-hidden-line",
+        "value": "1px dashed back-edge blue",
+        "purpose": "Detail view circles, 3D phone footprint, axis lines in the exploded drawing."
+      },
+      {
+        "name": "web-link-underline",
+        "value": "1px back-edge blue, offset 4px; 2px on hover",
+        "purpose": "Website links."
+      },
+      {
+        "name": "web-dial-ticks",
+        "value": "circle 0.8px ink; ticks 1.6px round caps, lit ink, unlit faint",
+        "purpose": "Ring of 30 ticks around website matrix clips."
+      },
+      {
+        "name": "web-focus",
+        "value": "2px solid acc, offset 3px",
+        "purpose": "Keyboard focus on the website."
       }
     ],
     "motion": [
@@ -401,6 +527,26 @@
         "name": "depth-drain",
         "value": "extrusion depth = fraction of time left",
         "purpose": "Digits and disc flatten into the page as the timer runs."
+      },
+      {
+        "name": "web-explode",
+        "value": "1.6s cubic-bezier(.16,1,.3,1), once on load",
+        "purpose": "Exploded plates slide apart along the axis; lines fade in after."
+      },
+      {
+        "name": "web-flip-scene",
+        "value": "7s loop cubic-bezier(.45,0,.2,1)",
+        "purpose": "3D phone flipped face down; matrix lights; red cue at the measured moment."
+      },
+      {
+        "name": "web-pick-scene",
+        "value": "6s loop cubic-bezier(.45,0,.2,1)",
+        "purpose": "3D phone lifted and tilted 26deg; matrix goes dark."
+      },
+      {
+        "name": "web-on-screen-only",
+        "value": "IntersectionObserver threshold 0.2; reduced motion holds key frames and pauses clips",
+        "purpose": "Clips and scenes play only while visible."
       }
     ],
     "retint": {
@@ -429,7 +575,32 @@
         "acc-text"
       ]
     },
-    "units": "Frontmatter px values are Android dp (sizes) and sp (type)."
+    "units": "Frontmatter px values are Android dp (sizes) and sp (type).",
+    "breakpoints": [
+      {
+        "name": "web-stack",
+        "value": "980px"
+      },
+      {
+        "name": "web-scene-small",
+        "value": "700px"
+      },
+      {
+        "name": "web-phone",
+        "value": "560px"
+      }
+    ],
+    "website": {
+      "files": [
+        "docs/index.html",
+        "docs/site.css",
+        "docs/site.js"
+      ],
+      "ground": "SVG tile 32x18.475px, two ±30° hairlines 0.6px in grid colour (16px apart); pad / pad-dark by prefers-color-scheme; no widget-colour retint",
+      "isoPlateTransform": "matrix(.866,.5,-.866,.5,0,0)",
+      "isoSceneTransform": "rotateX(54.7356deg) rotateZ(45deg)",
+      "units": "Website values are CSS px."
+    }
   },
   "components": [
     {
@@ -495,11 +666,59 @@
       "description": "The Glyph Matrix as ink dots on a pad disc with an ink outline; unlit LEDs in grid blue.",
       "html": "<div class=\"ds-ground\"><svg viewBox=\"0 0 120 120\" width=\"140\" height=\"140\"><circle cx=\"60\" cy=\"60\" r=\"58\" fill=\"#14191B\" stroke=\"#E9EEF0\" stroke-width=\"1.4\"/><circle cx=\"44\" cy=\"12\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"12\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"12\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"12\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"12\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"20\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"36\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"20\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"60\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"20\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"84\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"20\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"28\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"28\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"28\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"52\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"28\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"76\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"28\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"100\" cy=\"28\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"36\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"44\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"36\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"36\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"92\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"36\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"12\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"44\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"36\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"44\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"60\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"44\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"84\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"44\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"108\" cy=\"44\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"12\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"52\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"28\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"52\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"52\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"52\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"76\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"52\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"100\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"108\" cy=\"52\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"12\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"20\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"44\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"92\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"60\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"108\" cy=\"60\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"68\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"36\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"68\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"60\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"68\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"84\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"68\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"108\" cy=\"68\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"12\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"76\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"28\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"76\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"52\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"76\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"76\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"76\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"100\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"108\" cy=\"76\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"84\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"44\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"84\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"84\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"92\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"84\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"20\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"28\" cy=\"92\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"36\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"92\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"60\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"92\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"84\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"92\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"100\" cy=\"92\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"28\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"36\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"44\" cy=\"100\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"52\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"68\" cy=\"100\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"76\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"84\" cy=\"100\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"92\" cy=\"100\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"44\" cy=\"108\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"52\" cy=\"108\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"60\" cy=\"108\" r=\"2.6\" fill=\"#24434D\"/><circle cx=\"68\" cy=\"108\" r=\"2.6\" fill=\"#E9EEF0\"/><circle cx=\"76\" cy=\"108\" r=\"2.6\" fill=\"#E9EEF0\"/></svg></div>",
       "css": ".ds-ground{background-color:#14191B;background-image:repeating-linear-gradient(30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px),repeating-linear-gradient(-30deg,rgba(36,67,77,.67) 0 1px,transparent 1px 16px);padding:24px;}"
+    },
+    {
+      "name": "Website Buttons",
+      "kind": "button",
+      "refersTo": "web-button-primary",
+      "description": "Download APK, the one ink-filled primary, beside an outlined secondary.",
+      "html": "<div class=\"ds-ground\"><a class=\"ds-wbtn p\" href=\"#\">Download APK</a> <a class=\"ds-wbtn\" href=\"#\">Parts list</a></div>",
+      "css": ".ds-ground{background-color:#EEF2F3;background-image:repeating-linear-gradient(30deg,#A9D3E0 0 .6px,transparent .6px 16px),repeating-linear-gradient(-30deg,#A9D3E0 0 .6px,transparent .6px 16px);padding:24px;font-family:'Space Mono',monospace;color:#1F2427;} .ds-wbtn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:1.2px solid #1F2427;border-radius:12px;font:700 14px/1 'Space Mono',monospace;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;color:#1F2427;background:transparent;transition:background .2s;margin-right:12px;} .ds-wbtn:hover{background:rgba(31,36,39,.08);} .ds-wbtn:focus-visible{outline:2px solid #D64B2A;outline-offset:3px;} .ds-wbtn.p{background:#1F2427;color:#EEF2F3;}"
+    },
+    {
+      "name": "Title Block",
+      "kind": "card",
+      "refersTo": "web-title-block-cell",
+      "description": "The drawing sheet title block: ruled cells with an 11px caps label over a bold value.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-tb\"><div><span>Fits</span><b>Phone (3)</b></div><div><span>Needs</span><b>Android 13+</b></div><div><span>Price</span><b>Free, MIT</b></div><div><span>Rev</span><b>2.4.1</b></div></div></div>",
+      "css": ".ds-ground{background-color:#EEF2F3;background-image:repeating-linear-gradient(30deg,#A9D3E0 0 .6px,transparent .6px 16px),repeating-linear-gradient(-30deg,#A9D3E0 0 .6px,transparent .6px 16px);padding:24px;font-family:'Space Mono',monospace;color:#1F2427;} .ds-tb{display:grid;grid-template-columns:1fr 1fr;border-top:1.2px solid #1F2427;max-width:420px;} .ds-tb>div{padding:12px 16px 14px;border-bottom:.8px solid #1F2427;} .ds-tb>div:nth-child(odd){border-right:.8px solid #1F2427;} .ds-tb span{display:block;font:700 11px/1 'Space Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:#4E585C;margin-bottom:8px;} .ds-tb b{font-size:15px;}"
+    },
+    {
+      "name": "Balloon and Detail Callout",
+      "kind": "custom",
+      "refersTo": "web-detail-callout",
+      "description": "A 30px numbered balloon and a 48px lettered detail callout, ink outlines.",
+      "html": "<div class=\"ds-ground\"><span class=\"ds-ball\">1</span> <span class=\"ds-call\">A</span> <b class=\"ds-h\">The digits flatten as the time runs out.</b></div>",
+      "css": ".ds-ground{background-color:#EEF2F3;background-image:repeating-linear-gradient(30deg,#A9D3E0 0 .6px,transparent .6px 16px),repeating-linear-gradient(-30deg,#A9D3E0 0 .6px,transparent .6px 16px);padding:24px;font-family:'Space Mono',monospace;color:#1F2427;} .ds-ball{display:inline-grid;place-items:center;width:30px;height:30px;border:1.2px solid #1F2427;border-radius:50%;font-weight:700;font-size:13px;vertical-align:middle;} .ds-call{display:inline-grid;place-items:center;width:48px;height:48px;border:1.2px solid #1F2427;border-radius:50%;font:700 20px/1 'Space Mono',monospace;vertical-align:middle;margin:0 12px;} .ds-h{font-size:24px;vertical-align:middle;}"
+    },
+    {
+      "name": "Picker Chips",
+      "kind": "chip",
+      "refersTo": "web-picker-chip-picked",
+      "description": "Pill chips that swap a clip; the picked one turns red.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-pk\"><button aria-pressed=\"true\">Ring</button><button>Pie</button><button>Iris</button><button>Tide</button></div></div>",
+      "css": ".ds-ground{background-color:#EEF2F3;background-image:repeating-linear-gradient(30deg,#A9D3E0 0 .6px,transparent .6px 16px),repeating-linear-gradient(-30deg,#A9D3E0 0 .6px,transparent .6px 16px);padding:24px;font-family:'Space Mono',monospace;color:#1F2427;} .ds-pk{display:flex;flex-wrap:wrap;gap:8px;} .ds-pk button{font:700 12px/1 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:11px 14px;min-height:40px;border:1.2px solid #1F2427;border-radius:999px;background:transparent;color:#1F2427;cursor:pointer;} .ds-pk button:hover{background:rgba(31,36,39,.08);} .ds-pk button:focus-visible{outline:2px solid #D64B2A;outline-offset:3px;} .ds-pk button[aria-pressed=true]{border-color:#D64B2A;color:#B14329;box-shadow:inset 0 0 0 .6px #D64B2A;}"
+    },
+    {
+      "name": "Matrix Frame with Dial Ticks",
+      "kind": "custom",
+      "refersTo": "web-matrix-frame",
+      "description": "Rendered matrix clip behind round dark glass, in a ring of 30 ticks (lit ink, unlit faint), inside the dashed back-blue view circle.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-view\"><svg viewBox=\"0 0 200 200\" width=\"200\" height=\"200\"><circle cx=\"100\" cy=\"100\" r=\"82\" fill=\"#0A0C0D\"/><circle cx=\"100\" cy=\"100\" r=\"86\" fill=\"none\" stroke=\"#1F2427\" stroke-width=\".8\"/><path d=\"M100.00 10.00L100.00 1.00\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M118.71 11.97L119.75 7.08\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M136.61 17.78L138.64 13.21\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M152.90 27.19L155.84 23.14\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M166.88 39.78L170.60 36.43\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M177.94 55.00L185.74 50.50\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M185.60 72.19L190.35 70.64\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M189.51 90.59L194.48 90.07\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M189.51 109.41L194.48 109.93\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M185.60 127.81L190.35 129.36\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M177.94 145.00L185.74 149.50\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M166.88 160.22L170.60 163.57\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M152.90 172.81L155.84 176.86\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M136.61 182.22L138.64 186.79\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M118.71 188.03L119.75 192.92\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M100.00 190.00L100.00 199.00\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M81.29 188.03L80.25 192.92\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M63.39 182.22L61.36 186.79\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M47.10 172.81L44.16 176.86\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M33.12 160.22L29.40 163.57\" stroke=\"#1F2427\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M22.06 145.00L14.26 149.50\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M14.40 127.81L9.65 129.36\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M10.49 109.41L5.52 109.93\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M10.49 90.59L5.52 90.07\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M14.40 72.19L9.65 70.64\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M22.06 55.00L14.26 50.50\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M33.12 39.78L29.40 36.43\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M47.10 27.19L44.16 23.14\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M63.39 17.78L61.36 13.21\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M81.29 11.97L80.25 7.08\" stroke=\"#A8ACAE\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg></div></div>",
+      "css": ".ds-ground{background-color:#EEF2F3;background-image:repeating-linear-gradient(30deg,#A9D3E0 0 .6px,transparent .6px 16px),repeating-linear-gradient(-30deg,#A9D3E0 0 .6px,transparent .6px 16px);padding:24px;font-family:'Space Mono',monospace;color:#1F2427;} .ds-view{position:relative;display:inline-block;margin:18px;} .ds-view::before{content:'';position:absolute;inset:-18px;border:1px dashed #7FB3C4;border-radius:50%;}"
+    },
+    {
+      "name": "Scene Cue",
+      "kind": "custom",
+      "refersTo": "web-cue",
+      "description": "The red measured cue shown at the key moment of a 3D phone scene.",
+      "html": "<div class=\"ds-ground\"><span class=\"ds-cue\">Tilt &gt; 20°: stop</span></div>",
+      "css": ".ds-ground{background-color:#EEF2F3;background-image:repeating-linear-gradient(30deg,#A9D3E0 0 .6px,transparent .6px 16px),repeating-linear-gradient(-30deg,#A9D3E0 0 .6px,transparent .6px 16px);padding:24px;font-family:'Space Mono',monospace;color:#1F2427;} .ds-cue{display:inline-block;font:700 12px/1 'Space Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:#B14329;padding:8px 12px;border:1px solid #D64B2A;border-radius:999px;background:#EEF2F3;}"
     }
   ],
   "narrative": {
     "northStar": "The Isometric Pad",
-    "overview": "**Creative North Star: \"The Isometric Pad\"**\n\nEvery surface of Parallax is the same sheet of drafting paper. The app's screens and the home-screen widgets share one ground, a pad ruled with a ±30° isometric grid, and one set of drafting colours: graphite ink for lettering and front edges, pale blue for back edges and secondary lines, and a single drafting red for whatever is picked, dragged or measured. The time is drawn the way an engineer would draw a solid: seven-segment lettering as hairlines, extruded into the page by how much time is left, with a red Z dimension measuring that depth. As the timer runs, the digits flatten into the paper.\n\nThe world is calm, technical and dense without being busy. There are no cards, no shadows and no tinted panels. Structure comes from lines and space: hairline rules under rows, an ink outline on buttons, and plain gaps between groups of rows. The one filled shape on a screen is the primary action, filled with ink. Space Mono carries every word, so the drawing reads like a labelled plan, not a phone settings page.\n\nThe rear Glyph Matrix appears inside the drawing as a round disc of ink dots on the pad, never as glowing LEDs on black. It is the same drawing whether the phone is in the light or dark theme, and the wallpaper-picked widget colour retints the blues and the red so the app and the widgets stay one drawing.",
+    "overview": "**Creative North Star: \"The Isometric Pad\"**\n\nEvery surface of Parallax is the same sheet of drafting paper. The app's screens and the home-screen widgets share one ground, a pad ruled with a ±30° isometric grid, and one set of drafting colours: graphite ink for lettering and front edges, pale blue for back edges and secondary lines, and a single drafting red for whatever is picked, dragged or measured. The time is drawn the way an engineer would draw a solid: seven-segment lettering as hairlines, extruded into the page by how much time is left, with a red Z dimension measuring that depth. As the timer runs, the digits flatten into the paper.\n\nThe world is calm, technical and dense without being busy. There are no cards, no shadows and no tinted panels. Structure comes from lines and space: hairline rules under rows, an ink outline on buttons, and plain gaps between groups of rows. The one filled shape on a screen is the primary action, filled with ink. Space Mono carries every word, so the drawing reads like a labelled plan, not a phone settings page.\n\nThe rear Glyph Matrix appears inside the drawing as a round disc of ink dots on the pad, never as glowing LEDs on black. It is the same drawing whether the phone is in the light or dark theme, and the wallpaper-picked widget colour retints the blues and the red so the app and the widgets stay one drawing.\n\n### The website surface\nThe GitHub Pages site (`docs/index.html`, `docs/site.css`, `docs/site.js`) is the same world drawn as one engineering drawing sheet: a ruled sheet border with a title block, an exploded assembly of the product on the isometric axis, a parts list numbered by balloons, and lettered detail callouts A to F. It uses the app's pad and ink tokens unchanged, but it is not the phone screen: type is set larger for reading, the matrix is shown as the app's own rendered clips behind round dark glass (proof, not a redrawing), and the phone appears as a 3D CSS solid on a table plane. The widget-colour retint does not apply; the site uses the default tokens, light or dark by the visitor's system setting.",
     "keyCharacteristics": [
       "One ground everywhere: pad colour ruled with a 16dp isometric grid, anchored to the top-left.",
       "Lines, not boxes: ruled rows and outlined buttons; one ink-filled primary per screen.",
@@ -543,6 +762,16 @@
         "name": "The Hairline Weights Rule",
         "body": "Line weight carries the hierarchy: ground ruling 0.6dp, row rules 0.8dp, the keypad edge 1dp, button and switch outlines 1.2dp, radio rings 1.4dp, icons 1.8dp, the time's front edges about a tenth of the digit height. Heavier means nearer.",
         "section": "elevation"
+      },
+      {
+        "name": "The Measured Red Rule",
+        "body": "On the website, red marks only what is picked (a picker chip, a focused control) or measured (the cue in a 3D scene). Parts, headings, links and decoration stay ink and blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hidden-Line Rule",
+        "body": "Visible edges are solid ink; hidden, axis and footprint lines are dashed back-edge blue, as on a real drawing.",
+        "section": "elevation"
       }
     ],
     "dos": [
@@ -552,7 +781,12 @@
       "**Do** keep the drafting red for the picked, dragged or measured thing, and use `acc-text` whenever the red is small text.",
       "**Do** draw controls and icons as hairlines on the canvas, with square caps and mitre joins.",
       "**Do** draw the Glyph Matrix as ink dots on a pad disc, and depth as isometric extrusion that means time left.",
-      "**Do** derive pad, grid, back and red from the widget colour with the HSL rules above, and keep ink and alarm fixed."
+      "**Do** derive pad, grid, back and red from the widget colour with the HSL rules above, and keep ink and alarm fixed.",
+      "**Do** frame website pages as a drawing sheet: a 1.2px ink border with a 0.8px outline 6px outside it, and a title block of ruled cells.",
+      "**Do** number website parts with balloons and open each detail with a lettered 48px callout and a dashed back-blue view circle.",
+      "**Do** show the matrix on the website as the app's own rendered clips behind round dark glass, inside the 30-tick dial ring.",
+      "**Do** draw website depth as the exploded isometric plates or the 3D phone on its table plane, with hidden and axis lines dashed in back-edge blue.",
+      "**Do** underline website links in back-edge blue, and play clips and scenes only while they are on screen, still under reduced motion."
     ],
     "donts": [
       "**Don't** use shadows, elevation or tinted surface panels; the drawing is flat paper.",
@@ -560,7 +794,8 @@
       "**Don't** set titles or labels in a dot-matrix display face; the dots belong to the matrix drawing.",
       "**Don't** introduce a second accent colour, or use Alarm Red for anything but time's up and errors.",
       "**Don't** use icon-font or emoji glyphs; icons are drawn paths.",
-      "**Don't** put small-caps headings over groups of rows; the gap does that job."
+      "**Don't** put small-caps headings over groups of rows; the gap does that job.",
+      "**Don't** use red on the website for anything but the picked chip, the focus ring and the measured cue; parts, headings and links are ink and blue."
     ]
   }
 }

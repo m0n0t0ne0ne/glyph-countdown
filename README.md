@@ -130,7 +130,7 @@ A local build signs with `release.jks` (or wherever `KEYSTORE` points), creating
 
 Every build tool is pinned to an exact commit, and `android.jar` and the Glyph SDK are checked against SHA-256 hashes, so a changed dependency fails the build instead of slipping in. `setup-deps.sh` downloads Nothing's Glyph Matrix SDK from [Nothing's repository](https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit); its licence allows using it in your own app but not redistributing it, so it isn't included here.
 
-To preview the website, serve `docs/` with any static server, for example `python3 -m http.server -d docs`.
+To preview the website, serve `docs/` with any static server, for example `python3 -m http.server -d docs`. Its clips are rendered from the app's own drawing code by `tools/render-clips/render.sh`.
 
 ## Releasing
 

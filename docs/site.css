@@ -1,0 +1,178 @@
+/* Parallax website: the Isometric Pad, shared by the three variations. */
+@font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:url(media/spacemono-regular.woff) format('woff')}
+@font-face{font-family:"Space Mono";font-weight:700;font-display:swap;src:url(media/spacemono-bold.woff) format('woff')}
+
+:root{
+  --pad:#EEF2F3;--ink:#1F2427;--grid:#A9D3E0;--back:#7FB3C4;--acc:#D64B2A;--acc-text:#B14329;
+  --sub:#4E585C;--faint:#A8ACAE;--rule:#676C6E;--alarm:#D62E2E;--glass:#0A0C0D;--side:#5A6468;
+  --ruling:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='18.475'%3E%3Cpath d='M0 0L32 18.475M0 18.475L32 0' stroke='%23A9D3E0' stroke-width='.6' fill='none'/%3E%3C/svg%3E");
+  --mono:"Space Mono",ui-monospace,monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --pad:#14191B;--ink:#E9EEF0;--grid:#24434D;--back:#4F8797;--acc:#FF7A52;--acc-text:#FF7A52;
+  --sub:#A3ADB2;--faint:#656A6C;--rule:#9EA3A5;--alarm:#FF5A5A;--glass:#050707;--side:#3A4448;
+  --ruling:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='18.475'%3E%3Cpath d='M0 0L32 18.475M0 18.475L32 0' stroke='%2324434D' stroke-width='.6' fill='none'/%3E%3C/svg%3E");
+}}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--pad) var(--ruling) 0 0/32px 18.475px;color:var(--ink);
+  font:400 16px/1.6 var(--mono);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+::selection{background:var(--acc);color:var(--pad)}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--back)}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h2{font:700 clamp(28px,3.6vw,44px)/1.08 var(--mono);letter-spacing:-.02em;text-wrap:balance}
+h3{font:700 18px/1.25 var(--mono)}
+p{text-wrap:pretty}
+.sub{color:var(--sub)}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:99;background:var(--ink);color:var(--pad);padding:10px 14px}
+
+/* labels that annotate the drawing */
+.lab{font:700 12px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+.lab.acc{color:var(--acc-text)}
+
+/* buttons: one ink-filled primary, the rest 1.2px outlines */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 24px;
+  border:1.2px solid var(--ink);border-radius:12px;font:700 14px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;
+  text-decoration:none;color:var(--ink);background:transparent;cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn.primary{background:var(--ink);color:var(--pad)}
+.btn.primary:hover{background:color-mix(in srgb,var(--ink) 86%,var(--pad))}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* ruled rows (the widget's LEFT / SET table) */
+.rows{margin:0;padding:0;list-style:none}
+.rows>li,.rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:14px 0 12px;border-bottom:.8px solid var(--ink)}
+.rows dt,.rows .k{font:700 12px/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase;flex:none}
+.rows dd,.rows .v{margin:0;text-align:right;font-size:15px}
+
+/* seven-segment wireframe lettering */
+.seg{display:block;width:100%;height:auto;overflow:visible}
+.seg path{fill:none;stroke-linecap:square}
+.seg .sg-b,.seg .sg-c{stroke:var(--back)}
+.seg .sg-f{stroke:var(--ink)}
+.seg .sg-d{fill:var(--ink)}
+.seg .sg-z path{stroke:var(--acc)}
+.seg .sg-z text{fill:var(--acc);font-family:var(--mono);font-weight:700}
+
+/* the dial's ticks */
+.ticks{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ticks circle{fill:none;stroke:var(--ink);stroke-width:.8}
+.ticks path{stroke-width:1.6;stroke-linecap:round}
+.ticks .t-on{stroke:var(--ink)}.ticks .t-off{stroke:var(--faint)}
+
+/* the Glyph Matrix: rendered clips behind round dark glass */
+.matrix{position:relative;aspect-ratio:1;border-radius:50%}
+.matrix .glass{position:absolute;inset:9%;border-radius:50%;overflow:hidden;background:var(--glass)}
+.matrix video,.matrix img{width:100%;height:100%;object-fit:cover}
+.matrix.bare .glass{inset:0}
+
+/* clip frames */
+.clip{position:relative;margin:0}
+.clip video{width:100%;height:auto}
+.toggle{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:1.2px solid var(--ink);
+  background:var(--pad);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.0;transition:opacity .2s}
+.toggle svg{width:14px;height:14px}
+.clip:hover .toggle,.toggle:focus-visible,.clip.paused .toggle{opacity:1}
+.toggle .i-play{display:none}.clip.paused .toggle .i-play{display:block}.clip.paused .toggle .i-pause{display:none}
+.note{font-size:12px;line-height:1.4;color:var(--sub)}
+
+/* real screenshots in a drawn phone outline */
+.screen{border:1.2px solid var(--ink);border-radius:34px;padding:7px;background:var(--pad);width:100%}
+.screen img,.screen video{border-radius:27px;width:100%;height:auto}
+
+/* face / animation picker */
+.picker{display:flex;flex-wrap:wrap;gap:8px}
+.picker button{font:700 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:11px 14px;min-height:40px;
+  border:1.2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.picker button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.picker button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc-text);box-shadow:inset 0 0 0 .6px var(--acc)}
+
+/* ---- the phone in three dimensions, on the page's own isometric ruling ---- */
+.scene{position:relative;display:grid;place-items:center;overflow:hidden;height:480px}
+.scene>.fade{display:grid;place-items:center;width:100%;height:100%}
+@media (max-width:700px){.scene{height:380px}}
+.detail.wide .iso{--w:190px;--h:402px;--t:14px}
+@media (max-width:700px){.detail.wide .iso,.iso{--w:110px;--h:233px;--t:9px}.iso .table{left:calc(var(--w) * -.675);top:calc(var(--h) * -.575);width:calc(var(--w) * 1.35);height:calc(var(--h) * 1.15)}}
+.iso{--w:150px;--h:318px;--t:12px;position:relative;width:1px;height:1px;transform:rotateX(54.7356deg) rotateZ(45deg);transform-style:preserve-3d}
+.ph{position:absolute;left:calc(var(--w) / -2);top:calc(var(--h) / -2);width:var(--w);height:var(--h);
+  transform-style:preserve-3d}
+.ph>*{position:absolute;backface-visibility:hidden}
+.ph .top,.ph .bot{inset:0;border-radius:16px;border:1.2px solid var(--ink);overflow:hidden}
+.ph .top{transform:translateZ(calc(var(--t) / 2));background:var(--pad)}
+.ph .top img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:4px solid var(--pad)}
+.ph .bot{transform:rotateY(180deg) translateZ(calc(var(--t) / 2));background:var(--pad)}
+.ph .bot .mx{position:absolute;right:10px;top:12px;width:58%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--glass);border:1.2px solid var(--ink)}
+.ph .bot .mx video{width:100%;height:100%;object-fit:cover}
+.ph .bot .cam{position:absolute;left:12px;top:14px;width:22px;height:46px;border:1.2px solid var(--ink);border-radius:11px}
+.ph .bot .cam::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;border:1.2px solid var(--ink);box-shadow:0 22px 0 -1.2px var(--pad),0 22px 0 0 var(--ink)}
+.ph .sl,.ph .sr{top:10px;width:var(--t);height:calc(var(--h) - 20px);background:var(--side)}
+.ph .sl{left:0;transform:rotateY(-90deg);transform-origin:left center;margin-left:0}
+.ph .sr{right:0;transform:rotateY(90deg);transform-origin:right center}
+.ph .st,.ph .sb{left:10px;height:var(--t);width:calc(var(--w) - 20px);background:var(--side)}
+.ph .st{top:0;transform:rotateX(90deg);transform-origin:center top}
+.ph .sb{bottom:0;transform:rotateX(-90deg);transform-origin:center bottom}
+.ph .sl,.ph .sr,.ph .st,.ph .sb{backface-visibility:visible}
+.shadow{position:absolute;left:calc(var(--w) / -2);top:calc(var(--h) / -2);width:var(--w);height:var(--h);border:1px dashed var(--back);border-radius:18px}
+@media (max-width:700px){.iso{--w:120px;--h:254px;--t:10px}}
+
+/* the table the phone lies on, and the measured rule in red */
+.iso .table{position:absolute;left:calc(var(--w) * -.95);top:calc(var(--h) * -.625);width:calc(var(--w) * 1.9);height:calc(var(--h) * 1.25);
+  border:1.2px solid var(--back);border-radius:4px;background:color-mix(in srgb,var(--pad) 70%,transparent)}
+.cue{position:absolute;left:50%;bottom:22px;translate:-50% 0;color:var(--acc-text);white-space:nowrap;display:flex;align-items:center;gap:10px;opacity:0}
+.cue::before,.cue::after{content:"";width:48px;height:11px;background:linear-gradient(var(--acc),var(--acc)) center/100% 1px no-repeat}
+.cue::before{border-left:1px solid var(--acc)}.cue::after{border-right:1px solid var(--acc)}
+.flip .cue-flip{animation:cueflip 7s steps(1,end) infinite}
+.pick .cue-pick{animation:cuepick 6s steps(1,end) infinite}
+@keyframes cueflip{0%,53%{opacity:0}54%,92%{opacity:1}93%,100%{opacity:0}}
+@keyframes cuepick{0%,47%{opacity:0}48%,88%{opacity:1}89%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cue{opacity:1}}
+
+/* flip to start: face up, lift, turn over, land face down, the matrix lights */
+.flip .ph{animation:flip 7s cubic-bezier(.45,0,.2,1) infinite}
+.flip .mx video{animation:light 7s steps(1,end) infinite}
+@keyframes flip{
+  0%,14%{transform:translateZ(6px) rotateY(0)}
+  30%{transform:translateZ(150px) rotateY(70deg)}
+  44%{transform:translateZ(150px) rotateY(180deg)}
+  54%,92%{transform:translateZ(6px) rotateY(180deg)}
+  100%{transform:translateZ(6px) rotateY(180deg)}}
+@keyframes light{0%,53%{opacity:.08}54%,100%{opacity:1}}
+.flip .fade{animation:fade 7s linear infinite}
+@keyframes fade{0%,93%{opacity:1}99%{opacity:0}100%{opacity:1}}
+
+/* pick up to dismiss: face down and ringing, lifted and tilted, the alarm stops */
+.pick .ph{transform:translateZ(6px) rotateY(180deg);animation:pick 6s cubic-bezier(.45,0,.2,1) infinite}
+.pick .mx video{animation:stop 6s steps(1,end) infinite}
+@keyframes pick{
+  0%,34%{transform:translateZ(6px) rotateY(180deg)}
+  52%{transform:translateZ(120px) rotateY(180deg) rotateX(-26deg)}
+  80%{transform:translateZ(120px) rotateY(180deg) rotateX(-26deg)}
+  96%,100%{transform:translateZ(6px) rotateY(180deg)}}
+@keyframes stop{0%,47%{opacity:1}48%,90%{opacity:.06}91%,100%{opacity:1}}
+.pick .fade{animation:fade 6s linear infinite}
+
+.scene.off .ph,.scene.off .mx video,.scene.off .fade,.scene.off [class*="cue"]{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .flip .ph{animation:none;transform:translateZ(6px) rotateY(180deg)}
+  .pick .ph{animation:none;transform:translateZ(120px) rotateY(180deg) rotateX(-26deg)}
+  .flip .mx video,.pick .mx video,.fade,[class*="cue"]{animation:none!important}
+  .pick .mx video{opacity:.06}
+}
+
+.only-dark{display:none!important}
+@media (prefers-color-scheme:dark){.only-dark{display:block!important}.only-light{display:none!important}}
+
+/* footer, shared */
+.foot{border-top:.8px solid var(--ink);padding:40px 0 64px;font-size:13px;color:var(--sub)}
+.foot .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 48px}
+.foot p{max-width:46rem;margin-bottom:8px}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap}
+code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+
+@media (max-width:700px){.detail.wide .iso,.iso{--w:110px;--h:233px;--t:9px}.iso .table{left:calc(var(--w) * -.675);top:calc(var(--h) * -.575);width:calc(var(--w) * 1.35);height:calc(var(--h) * 1.15)}}
