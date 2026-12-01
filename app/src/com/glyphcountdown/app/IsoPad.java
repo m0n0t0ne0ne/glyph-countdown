@@ -2,6 +2,7 @@ package com.glyphcountdown.app;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -23,12 +24,30 @@ final class IsoPad {
         int pad, ink, grid, back, acc, sub, alpha = 0xFF;
     }
 
-    static Ink ink(boolean dark, int colour, boolean translucent, boolean graphite, TimerState st) {
-        Ink c = base(dark, colour);
-        if (graphite) {   // a plain card like Nothing's own widgets: neutral grey, no drafting grid
-            c.pad = dark ? 0xFF303031 : 0xFFEDEDEE;
-            c.grid = 0;
+    /** The card colour for a background choice (Prefs.BG_*), or 0 for the drafting pad. */
+    static int card(int bg) {
+        switch (bg) {
+            case Prefs.BG_PAD: return 0;
+            case Prefs.BG_GRAPHITE: return 0xFF303031;   // Nothing's widget grey
+            case Prefs.BG_CARBON: return 0xFF1B1B1C;     // Nothing's darker card
+            case Prefs.BG_WHITE: return 0xFFEDEDEE;
+            default: return 0xFF000000 | bg;             // a wallpaper colour
         }
+    }
+
+    static boolean lightCard(int card) {
+        return (0.299f * Color.red(card) + 0.587f * Color.green(card) + 0.114f * Color.blue(card)) / 255f > .55f;
+    }
+
+    static Ink ink(boolean dark, int colour, boolean translucent, int bg, boolean grid, TimerState st) {
+        int card = card(bg);
+        if (card != 0) dark = !lightCard(card);   // the drawing turns dark on a light card
+        Ink c = base(dark, colour);
+        if (card != 0) {
+            c.pad = card;
+            c.grid = mix(card, c.ink, .14f);
+        }
+        if (!grid) c.grid = 0;
         if (st.mode == TimerState.PAUSE) { c.ink = c.sub; c.acc = c.sub; c.back = dark ? 0xFF3A4448 : 0xFFB9C2C6; }
         if (st.mode == TimerState.DONE) {
             int red = dark ? 0xFFFF5A5A : 0xFFD62E2E;
@@ -59,6 +78,13 @@ final class IsoPad {
             }
         }
         return c;
+    }
+
+    private static int mix(int a, int b, float t) {
+        return 0xFF000000
+                | Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t) << 16
+                | Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t) << 8
+                | Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t);
     }
 
     /** Fraction of the time left: full while setting, empty at time's up. */
@@ -125,7 +151,7 @@ final class IsoPad {
         if (round) clip.addCircle(w / 2f, h / 2f, Math.min(w, h) / 2f, Path.Direction.CW);
         else clip.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW);
         cv.drawPath(clip, p);
-        if (c.grid == 0) return;   // graphite: no grid
+        if (c.grid == 0) return;   // Grid off
         cv.save();
         cv.clipPath(clip);
         p.setColor(c.grid);

@@ -17,7 +17,7 @@ final class Prefs {
     }
 
     static boolean get(Context c, String key) {
-        return p(c).getBoolean(key, !TRANSLUCENT.equals(key) && !GRAPHITE.equals(key)); // all on but translucency and graphite
+        return p(c).getBoolean(key, !TRANSLUCENT.equals(key) && !GRAPHITE.equals(key)); // all on but translucency and 2.4.2's graphite
     }
 
     static void set(Context c, String key, boolean on) {
@@ -52,6 +52,31 @@ final class Prefs {
 
     static void setWidgetColour(Context c, int colour) {
         p(c).edit().putInt("widget_colour", colour).remove("widget_wallpaper_colours").apply();
+    }
+
+    /** Widget background (Settings › Widget colour › Background): one of the BG_ sentinels, or a
+     *  wallpaper colour as an opaque ARGB int. */
+    static final int BG_PAD = 0, BG_GRAPHITE = 1, BG_CARBON = 2, BG_WHITE = 3;
+
+    static int widgetBackground(Context c) {
+        SharedPreferences s = p(c);
+        if (!s.contains("widget_bg")) return s.getBoolean(GRAPHITE, false) ? BG_GRAPHITE : BG_PAD; // 2.4.2's switch
+        return s.getInt("widget_bg", BG_PAD);
+    }
+
+    static void setWidgetBackground(Context c, int bg) {
+        p(c).edit().putInt("widget_bg", bg).apply();
+    }
+
+    /** The isometric grid on the widget card; 2.4.2's Graphite switch meant no grid. */
+    static boolean widgetGrid(Context c) {
+        SharedPreferences s = p(c);
+        if (!s.contains("widget_grid")) return !s.getBoolean(GRAPHITE, false);
+        return s.getBoolean("widget_grid", true);
+    }
+
+    static void setWidgetGrid(Context c, boolean on) {
+        p(c).edit().putBoolean("widget_grid", on).apply();
     }
 
     /** How far "Dim with notes" dims, 0..100 (default 80). */

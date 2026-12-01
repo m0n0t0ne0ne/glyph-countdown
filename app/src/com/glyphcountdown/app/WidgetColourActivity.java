@@ -20,8 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Settings › Widget colour: the colours of the home-screen wallpaper as swatches, plus White, with
- * a live 2×2 preview. Read from the wallpaper itself, so Nothing's dynamic theme doesn't affect it.
+ * Settings › Widget colour: Lines (the wallpaper's colours, plus Plain), Background (Nothing's Pad,
+ * Graphite, Carbon and White, plus the wallpaper's colours) and the Grid switch, with a live 2×2
+ * preview. Read from the wallpaper itself, so Nothing's dynamic theme doesn't affect it.
  */
 public class WidgetColourActivity extends Activity {
     private int BLACK, WHITE, GREY;
@@ -30,6 +31,7 @@ public class WidgetColourActivity extends Activity {
     private float dp;
     private ImageView preview;
     private final List<Swatch> swatches = new ArrayList<>();
+    private final List<BgSwatch> backgrounds = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -72,21 +74,42 @@ public class WidgetColourActivity extends Activity {
         // a colour picked from an earlier wallpaper stays on offer
         if (picked != 0 && !wall.contains(picked)) wall.add(0, picked);
 
-        section(col, "FROM YOUR WALLPAPER");
+        // Lines: the wallpaper's colours, then Plain
+        section(col, "LINES");
+        caption(col, "The time, edges and dimension");
+        List<Integer> lines = new ArrayList<>(wall);
+        lines.add(0);
+        grid(col, lines);
         if (wall.isEmpty()) {
             TextView none = text("Your wallpaper didn't give any colours. Live wallpapers sometimes don't.", 12, GREY, Fonts.mono(this));
             none.setLineSpacing(0, 1.3f);
-            col.addView(none, new LinearLayout.LayoutParams(-1, -2));
-        } else {
-            grid(col, wall);
+            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2);
+            ml.topMargin = px(12);
+            col.addView(none, ml);
         }
-        section(col, "PLAIN");
-        List<Integer> plain = new ArrayList<>();
-        plain.add(0);
-        grid(col, plain);
 
-        TextView note = text("Colours the widgets and this app. On the widgets it shows while the timer is set or running; paused stays grey and time's up stays red. "
-                + "Your pick stays when you change wallpaper; come back here to see the new wallpaper's colours.",
+        // Background: Nothing's cards, then the wallpaper's colours
+        section(col, "BACKGROUND");
+        caption(col, "The card behind the drawing");
+        subsection(col, "NOTHING");
+        List<Integer> nothing = new ArrayList<>();
+        nothing.add(Prefs.BG_PAD);
+        nothing.add(Prefs.BG_GRAPHITE);
+        nothing.add(Prefs.BG_CARBON);
+        nothing.add(Prefs.BG_WHITE);
+        bgGrid(col, nothing);
+        List<Integer> wallBg = WidgetColours.fromWallpaper(this);
+        int bgPicked = Prefs.widgetBackground(this);
+        // a background picked from an earlier wallpaper stays on offer
+        if ((bgPicked < Prefs.BG_PAD || bgPicked > Prefs.BG_WHITE) && !wallBg.contains(bgPicked)) wallBg.add(0, bgPicked);
+        if (!wallBg.isEmpty()) {
+            subsection(col, "FROM YOUR WALLPAPER");
+            bgGrid(col, wallBg);
+        }
+        col.addView(gridToggle(), new LinearLayout.LayoutParams(-1, -2));
+
+        TextView note = text("Lines colour the widgets and this app; the background is for the widgets only. On a light background the drawing turns dark so it stays readable. "
+                + "Paused stays grey and time's up stays red. Your picks stay when you change wallpaper; come back here to see the new wallpaper's colours.",
                 12, GREY, Fonts.mono(this));
         note.setLineSpacing(0, 1.3f);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
@@ -136,7 +159,103 @@ public class WidgetColourActivity extends Activity {
         while (row != null && row.getChildCount() < 4) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
     }
 
+    private void bgGrid(LinearLayout col, List<Integer> bgs) {
+        LinearLayout row = null;
+        for (int i = 0; i < bgs.size(); i++) {
+            if (i % 4 == 0) {
+                row = new LinearLayout(this);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+                rl.topMargin = i == 0 ? 0 : px(14);
+                col.addView(row, rl);
+            }
+            final int bg = bgs.get(i);
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.setClickable(true);
+            cell.setFocusable(true);
+            BgSwatch sw = new BgSwatch(bg);
+            cell.addView(sw, new LinearLayout.LayoutParams(px(64), px(64)));
+            TextView label = text(bgName(bg).toUpperCase(), 10, GREY, Fonts.monoBold(this));
+            label.setLetterSpacing(0.12f);
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-2, -2);
+            ll.topMargin = px(8);
+            cell.addView(label, ll);
+            sw.label = label;
+            sw.cell = cell;
+            cell.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Prefs.setWidgetBackground(WidgetColourActivity.this, bg);
+                    WidgetUpdater.updateAll(WidgetColourActivity.this);
+                    refresh();
+                }
+            });
+            row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+            backgrounds.add(sw);
+        }
+        while (row != null && row.getChildCount() < 4) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+    }
+
+    static String bgName(int bg) {
+        switch (bg) {
+            case Prefs.BG_PAD: return "Pad";
+            case Prefs.BG_GRAPHITE: return "Graphite";
+            case Prefs.BG_CARBON: return "Carbon";
+            case Prefs.BG_WHITE: return "White";
+            default: return WidgetColours.name(bg);
+        }
+    }
+
+    /** Grid on or off: a ruled row with a switch, like the rows in Settings. */
+    private View gridToggle() {
+        final LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(px(72));
+        row.setPadding(0, px(16), 0, px(16));
+        row.setBackground(Pad.ruled(pal, dp));
+        row.setClickable(true);
+        row.setFocusable(true);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.addView(text("Grid", 15, WHITE, Fonts.monoBold(this)));
+        TextView s = text("The isometric drafting grid on the card.", 12, GREY, Fonts.mono(this));
+        s.setLineSpacing(0, 1.3f);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
+        sl.topMargin = px(4);
+        texts.addView(s, sl);
+        row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+        final Pad.Switch sw = new Pad.Switch(this, pal, Prefs.widgetGrid(this));
+        LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(px(52), px(30));
+        swl.leftMargin = px(16);
+        row.addView(sw, swl);
+        row.setContentDescription("Grid, " + (sw.on ? "on" : "off"));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                sw.on = !sw.on;
+                sw.invalidate();
+                Prefs.setWidgetGrid(WidgetColourActivity.this, sw.on);
+                row.setContentDescription("Grid, " + (sw.on ? "on" : "off"));
+                WidgetUpdater.updateAll(WidgetColourActivity.this);
+                refresh();
+            }
+        });
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2);
+        wl.topMargin = px(24);
+        wrap.addView(row, wl);
+        return wrap;
+    }
+
     private void refresh() {
+        int bgPicked = Prefs.widgetBackground(this);
+        for (BgSwatch b : backgrounds) {
+            boolean on = b.bg == bgPicked;
+            b.selected = on;
+            b.invalidate();
+            b.label.setTextColor(on ? pal.ink : pal.sub);
+            b.cell.setContentDescription(bgName(b.bg) + " background" + (on ? ", selected" : ""));
+        }
         int picked = Prefs.widgetColour(this);
         for (Swatch s : swatches) {
             boolean on = s.colour == picked;
@@ -149,7 +268,7 @@ public class WidgetColourActivity extends Activity {
         st.load(this);
         int size = px(200);
         preview.setImageBitmap(WidgetRenderer.render(this, WidgetRenderer.K4, size, size, st, dark,
-                Prefs.get(this, Prefs.TRANSLUCENT), Prefs.get(this, Prefs.GRAPHITE), picked));
+                Prefs.get(this, Prefs.TRANSLUCENT), bgPicked, Prefs.widgetGrid(this), picked));
     }
 
     private void section(LinearLayout col, String label) {
@@ -158,6 +277,23 @@ public class WidgetColourActivity extends Activity {
         lp.bottomMargin = px(14);
         TextView t = Pad.text(this, label, 11, pal.sub, true); // names the swatch group below it
         t.setLetterSpacing(0.18f);
+        col.addView(t, lp);
+    }
+
+    private void caption(LinearLayout col, String text) {
+        TextView t = text(text, 12, GREY, Fonts.mono(this));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = -px(6);
+        lp.bottomMargin = px(16);
+        col.addView(t, lp);
+    }
+
+    private void subsection(LinearLayout col, String label) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = px(6);
+        lp.bottomMargin = px(12);
+        TextView t = Pad.text(this, label, 10, pal.sub, true);
+        t.setLetterSpacing(0.12f);
         col.addView(t, lp);
     }
 
@@ -199,6 +335,52 @@ public class WidgetColourActivity extends Activity {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(1, dp));
             p.setColor(0x33FFFFFF & (dark ? 0xFFFFFFFF : 0xFF000000) | 0x33000000);
+            c.drawCircle(cx, cy, rad, p);
+            if (selected) {
+                p.setStrokeWidth(ring);
+                p.setColor(pal.acc);
+                c.drawCircle(cx, cy, rad + gap + ring / 2, p);
+            }
+        }
+    }
+
+    /** A round background swatch: the card colour; Pad shows its drafting grid. */
+    class BgSwatch extends View {
+        final int bg;
+        boolean selected;
+        TextView label;
+        View cell;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        BgSwatch(int bg) {
+            super(WidgetColourActivity.this);
+            this.bg = bg;
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), cx = w / 2, cy = h / 2;
+            float ring = 2 * dp, gap = 3 * dp, rad = Math.min(w, h) / 2 - ring - gap;
+            int card = IsoPad.card(bg);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(card != 0 ? card : 0xFF14191B);
+            c.drawCircle(cx, cy, rad, p);
+            if (card == 0) {   // the drafting pad: its isometric grid
+                c.save();
+                android.graphics.Path clip = new android.graphics.Path();
+                clip.addCircle(cx, cy, rad, android.graphics.Path.Direction.CW);
+                c.clipPath(clip);
+                p.setColor(0xFF4F8797);
+                p.setStrokeWidth(Math.max(1, .8f * dp));
+                float step = 7 * dp, tan = 1.732f;
+                for (float x = -h * tan; x < w + h * tan; x += step) {
+                    c.drawLine(x, 0, x + h * tan, h, p);
+                    c.drawLine(x, 0, x - h * tan, h, p);
+                }
+                c.restore();
+            }
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1, dp));
+            p.setColor(dark ? 0x33FFFFFF : 0x33000000);
             c.drawCircle(cx, cy, rad, p);
             if (selected) {
                 p.setStrokeWidth(ring);

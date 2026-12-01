@@ -154,7 +154,7 @@ public class SettingsActivity extends Activity {
         LinearLayout wt = new LinearLayout(this);
         wt.setOrientation(LinearLayout.VERTICAL);
         wt.addView(text("Widget colour", 15, WHITE, Fonts.monoBold(this)));
-        TextView wsub = text("Drawing colour, picked from your wallpaper", 12, GREY, Fonts.mono(this));
+        TextView wsub = text("Lines and background, from your wallpaper or Nothing’s", 12, GREY, Fonts.mono(this));
         wsub.setLineSpacing(0, 1.3f);
         LinearLayout.LayoutParams wsl = new LinearLayout.LayoutParams(-1, -2);
         wsl.topMargin = px(4);
@@ -175,8 +175,6 @@ public class SettingsActivity extends Activity {
         col.addView(wc, rowLp());
         col.addView(toggle(Prefs.TRANSLUCENT, "Translucent background",
                 "See-through widgets, like Nothing OS 5.0’s translucent style."), rowLp());
-        col.addView(toggle(Prefs.GRAPHITE, "Graphite background",
-                "A plain grey card without the grid, to match Nothing’s own widgets."), rowLp());
 
 
         setContentView(root);
@@ -252,7 +250,7 @@ public class SettingsActivity extends Activity {
                 sw.invalidate();
                 Prefs.set(SettingsActivity.this, key, sw.on);
                 row.setContentDescription(label + ", " + (sw.on ? "on" : "off"));
-                if (Prefs.TRANSLUCENT.equals(key) || Prefs.GRAPHITE.equals(key)) WidgetUpdater.updateAll(SettingsActivity.this);
+                if (Prefs.TRANSLUCENT.equals(key)) WidgetUpdater.updateAll(SettingsActivity.this);
             }
         });
         return row;
