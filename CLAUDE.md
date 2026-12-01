@@ -9,12 +9,13 @@ Parallax (formerly Glyph Countdown) is an Android countdown timer for the Nothin
 - **Repository:** `m0n0t0ne0ne/glyph-countdown`, default branch `main`. Use this repo, not the old `miesesk` one.
 - **Website:** https://m0n0t0ne0ne.github.io/glyph-countdown/, served by GitHub Pages from `/docs` on `main`.
 - **Releases:** https://github.com/m0n0t0ne0ne/glyph-countdown/releases/latest. The APK is named `Parallax-<version>.apk` (`GlyphCountdown-…` up to 1.5.2).
-- **Current release:** **2.4.3** (versionCode 28): Widget colour page has Lines, Background and Grid. Before that, 2.4.1 (versionCode 26): the app's screens redrawn on the widgets' Isometric Pad (Matrix Dial timer screen, ruled settings), retinted by the widget colour (designed with the Impeccable skill; direction contracts in `.impeccable/surfaces/`, system in `DESIGN.md`).
+- **Current release:** **2.4.4** (versionCode 29): spacing fix on the Widget colour page. 2.4.3 (versionCode 28): Widget colour page has Lines, Background and Grid. Before that, 2.4.1 (versionCode 26): the app's screens redrawn on the widgets' Isometric Pad (Matrix Dial timer screen, ruled settings), retinted by the widget colour (designed with the Impeccable skill; direction contracts in `.impeccable/surfaces/`, system in `DESIGN.md`).
 - **Stack:** plain Java, with no Gradle and no Android Studio. `setup-deps.sh` downloads pinned build tools into `deps/`, and `build.sh` builds `out/Parallax.apk`. Nothing's Glyph Matrix SDK is downloaded at build time and is never committed, because its licence forbids redistributing it.
 - **Signing certificate SHA-256:** `a22a650d43425496555e814f387403d5d5b95fe1cd9e70519c030388654439e7`. The real key lives only in the repo's GitHub secrets. Never create or commit a `release.jks`.
 
 | Version | Change |
 | --- | --- |
+| 2.4.4 | Widget colour: more space above the Background › From your wallpaper label |
 | 2.4.3 | Widget colour page: Lines (wallpaper colours + Plain), Background (`Prefs.widgetBackground`: `BG_PAD` 0, `BG_GRAPHITE` 1 `#303031`, `BG_CARBON` 2 `#1B1B1C`, `BG_WHITE` 3 `#EDEDEE`, or a wallpaper colour as opaque ARGB; `IsoPad.card`), Grid switch (`Prefs.widgetGrid`). The drawing switches to the light ink set on a light card (`IsoPad.lightCard`). 2.4.2's Graphite switch is gone from Settings; its pref migrates to Graphite + grid off |
 | 2.4.2 | Settings › Graphite background (`Prefs.GRAPHITE`, off by default): widgets on a plain neutral card (`0xFF303031` dark / `0xFFEDEDEE` light) without the isometric grid, to match Nothing's own widgets; works with Translucent |
 | 2.4.1 | Widget colour offers every wallpaper colour, greys kept grey (`WidgetColours.tone`); the red accent stays Plain's whatever the colour; digit spacing follows the digits (`IsoPad.adv`: centred colon, narrow 1) |

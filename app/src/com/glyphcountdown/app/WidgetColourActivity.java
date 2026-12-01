@@ -91,7 +91,7 @@ public class WidgetColourActivity extends Activity {
         // Background: Nothing's cards, then the wallpaper's colours
         section(col, "BACKGROUND");
         caption(col, "The card behind the drawing");
-        subsection(col, "NOTHING");
+        subsection(col, "NOTHING", 6);
         List<Integer> nothing = new ArrayList<>();
         nothing.add(Prefs.BG_PAD);
         nothing.add(Prefs.BG_GRAPHITE);
@@ -103,7 +103,7 @@ public class WidgetColourActivity extends Activity {
         // a background picked from an earlier wallpaper stays on offer
         if ((bgPicked < Prefs.BG_PAD || bgPicked > Prefs.BG_WHITE) && !wallBg.contains(bgPicked)) wallBg.add(0, bgPicked);
         if (!wallBg.isEmpty()) {
-            subsection(col, "FROM YOUR WALLPAPER");
+            subsection(col, "FROM YOUR WALLPAPER", 26);  // clear of the swatch labels above
             bgGrid(col, wallBg);
         }
         col.addView(gridToggle(), new LinearLayout.LayoutParams(-1, -2));
@@ -288,9 +288,9 @@ public class WidgetColourActivity extends Activity {
         col.addView(t, lp);
     }
 
-    private void subsection(LinearLayout col, String label) {
+    private void subsection(LinearLayout col, String label, int topDp) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = px(6);
+        lp.topMargin = px(topDp);
         lp.bottomMargin = px(12);
         TextView t = Pad.text(this, label, 10, pal.sub, true);
         t.setLetterSpacing(0.12f);
