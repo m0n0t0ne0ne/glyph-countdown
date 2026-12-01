@@ -81,12 +81,19 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         dp = getResources().getDisplayMetrics().density;
         screenW = getResources().getDisplayMetrics().widthPixels;
         st.load(this);
+        WidgetUpdater.recordTap(this, getIntent());   // opened from a widget: where it sits, for Blur
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
         setContentView(buildUi());
         sensors = getSystemService(SensorManager.class);
         gravity = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY);
         if (gravity == null) gravity = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        WidgetUpdater.recordTap(this, intent);
     }
 
     private View buildUi() {

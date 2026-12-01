@@ -1,6 +1,7 @@
 package com.glyphcountdown.app;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -22,6 +23,8 @@ final class IsoPad {
     /** Drafting colours for one theme, optionally retinted from the picked widget colour. */
     static final class Ink {
         int pad, ink, grid, back, acc, sub, alpha = 0xFF;
+        /** Background › Blur: the frosted wallpaper patch drawn as the card, or null. */
+        Bitmap frost;
     }
 
     /** The card colour for a background choice (Prefs.BG_*), or 0 for the drafting pad. */
@@ -29,6 +32,7 @@ final class IsoPad {
         switch (bg) {
             case Prefs.BG_PAD: return 0;
             case Prefs.BG_GRAPHITE: return 0xFF303031;   // Nothing's widget grey
+            case Prefs.BG_BLUR: return 0xFF303031;       // until the wallpaper can be read: Graphite
             case Prefs.BG_CARBON: return 0xFF1B1B1C;     // Nothing's darker card
             case Prefs.BG_WHITE: return 0xFFEDEDEE;
             default: return 0xFF000000 | bg;             // a wallpaper colour
@@ -150,7 +154,14 @@ final class IsoPad {
         Path clip = new Path();
         if (round) clip.addCircle(w / 2f, h / 2f, Math.min(w, h) / 2f, Path.Direction.CW);
         else clip.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW);
-        cv.drawPath(clip, p);
+        if (c.frost != null) {   // Background › Blur
+            cv.save();
+            cv.clipPath(clip);
+            cv.drawBitmap(c.frost, null, new RectF(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
+            cv.restore();
+        } else {
+            cv.drawPath(clip, p);
+        }
         if (c.grid == 0) return;   // Grid off
         cv.save();
         cv.clipPath(clip);

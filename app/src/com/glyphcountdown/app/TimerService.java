@@ -178,6 +178,7 @@ public class TimerService extends Service {
             startForeground(NOTIF_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         }
         if (ACTION_TOGGLE.equals(action)) {
+            WidgetUpdater.recordTap(this, intent);   // where the widget sits, for Background › Blur
             if (st.mode == TimerState.SET) action = ACTION_START;
             else if (st.mode == TimerState.RUN) action = ACTION_PAUSE;
             else if (st.mode == TimerState.PAUSE) action = ACTION_RESUME;

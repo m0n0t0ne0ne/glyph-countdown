@@ -6,12 +6,40 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.widget.RemoteViews;
 
 /** Redraws every placed widget from the current timer state. */
 final class WidgetUpdater {
     private WidgetUpdater() {}
+
+    static final String EXTRA_KIND = "widget_kind", EXTRA_ZONE = "widget_zone";
+
+    /**
+     * Remembers where a tapped widget sits, from the launcher's source bounds (Background › Blur
+     * needs it). The bounds are the tapped zone's: the 2×2 is the time over the table (110 : 60
+     * of its height), the 2×1 the time beside the SET column (110 : 60 of its width).
+     */
+    static void recordTap(Context c, Intent in) {
+        if (in == null) return;
+        Rect b = in.getSourceBounds();
+        int id = in.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+        if (b == null || b.isEmpty() || id < 0) return;
+        int kind = in.getIntExtra(EXTRA_KIND, WidgetRenderer.K1);
+        boolean open = "open".equals(in.getStringExtra(EXTRA_ZONE));
+        Rect w = new Rect(b);
+        if (kind == WidgetRenderer.K4) {
+            if (open) w.top = b.bottom - Math.round(b.height() * 170f / 60f);
+            else w.bottom = b.top + Math.round(b.height() * 170f / 110f);
+        } else if (kind == WidgetRenderer.K2) {
+            if (open) w.left = b.right - Math.round(b.width() * 170f / 60f);
+            else w.right = b.left + Math.round(b.width() * 170f / 110f);
+        }
+        if (w.equals(Prefs.widgetBounds(c, id))) return;
+        Prefs.setWidgetBounds(c, id, w);
+        if (Prefs.widgetBackground(c) == Prefs.BG_BLUR) updateAll(c);
+    }
 
     static void updateAll(Context c) {
         try {
@@ -43,6 +71,7 @@ final class WidgetUpdater {
             boolean translucent = Prefs.get(c, Prefs.TRANSLUCENT);
             int bg = Prefs.widgetBackground(c);
             boolean grid = Prefs.widgetGrid(c);
+            Bitmap frost = bg == Prefs.BG_BLUR ? Frost.frosted(c, Prefs.widgetBounds(c, id), w, h) : null;
             int colour = Prefs.widgetColour(c);
             // Both appearances are sent; the layout and layout-night variants each show one, so the
             // widget follows Settings › Display › Appearance even when this app isn't running.
@@ -51,10 +80,10 @@ final class WidgetUpdater {
             String theme = Palette.choice(c);
             Bitmap light, dark;
             if (Palette.PHONE.equals(theme)) {
-                light = WidgetRenderer.render(c, kind, w, h, st, false, translucent, bg, grid, colour);
-                dark = WidgetRenderer.render(c, kind, w, h, st, true, translucent, bg, grid, colour);
+                light = WidgetRenderer.render(c, kind, w, h, st, false, translucent, bg, grid, colour, frost);
+                dark = WidgetRenderer.render(c, kind, w, h, st, true, translucent, bg, grid, colour, frost);
             } else {
-                light = dark = WidgetRenderer.render(c, kind, w, h, st, Palette.DARK.equals(theme), translucent, bg, grid, colour);
+                light = dark = WidgetRenderer.render(c, kind, w, h, st, Palette.DARK.equals(theme), translucent, bg, grid, colour, frost);
             }
             String pkg = c.getPackageName();
             int layout = res(c, "layout", kind == WidgetRenderer.K1 ? "widget_1x1"
@@ -66,13 +95,19 @@ final class WidgetUpdater {
                 rv.setContentDescription(image, describe(st));
             }
 
-            PendingIntent toggle = PendingIntent.getForegroundService(c, 100,
+            // Mutable so the launcher can add the tapped zone's source bounds (Background › Blur);
+            // one pair per widget, so each tap says which widget it came from.
+            PendingIntent toggle = PendingIntent.getForegroundService(c, 1000 + id * 4,
                     new Intent(c, TimerService.class).setAction(TimerService.ACTION_TOGGLE)
-                            .putExtra(TimerService.EXTRA_FG, true),
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            PendingIntent open = PendingIntent.getActivity(c, 102,
-                    new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                            .putExtra(TimerService.EXTRA_FG, true)
+                            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                            .putExtra(EXTRA_KIND, kind).putExtra(EXTRA_ZONE, "toggle"),
+                    PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent open = PendingIntent.getActivity(c, 1001 + id * 4,
+                    new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                            .putExtra(EXTRA_KIND, kind).putExtra(EXTRA_ZONE, "open"),
+                    PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             rv.setOnClickPendingIntent(res(c, "id", "w_toggle"), toggle);
             rv.setContentDescription(res(c, "id", "w_toggle"), toggleLabel(st));
             if (kind == WidgetRenderer.K2) {

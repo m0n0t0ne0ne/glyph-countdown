@@ -56,7 +56,10 @@ final class Prefs {
 
     /** Widget background (Settings › Widget colour › Background): one of the BG_ sentinels, or a
      *  wallpaper colour as an opaque ARGB int. */
-    static final int BG_PAD = 0, BG_GRAPHITE = 1, BG_CARBON = 2, BG_WHITE = 3;
+    static final int BG_PAD = 0, BG_GRAPHITE = 1, BG_CARBON = 2, BG_WHITE = 3, BG_BLUR = 4;
+
+    /** A wallpaper colour rather than one of the BG_ choices (those are 0..4; colours are opaque ARGB). */
+    static boolean isWallpaperBackground(int bg) { return bg < BG_PAD || bg > BG_BLUR; }
 
     static int widgetBackground(Context c) {
         SharedPreferences s = p(c);
@@ -77,6 +80,16 @@ final class Prefs {
 
     static void setWidgetGrid(Context c, boolean on) {
         p(c).edit().putBoolean("widget_grid", on).apply();
+    }
+
+    /** Where a widget sits on screen (from its last tap), for Background › Blur. Null if not known yet. */
+    static android.graphics.Rect widgetBounds(Context c, int id) {
+        String s = p(c).getString("wb_" + id, null);
+        return s == null ? null : android.graphics.Rect.unflattenFromString(s);
+    }
+
+    static void setWidgetBounds(Context c, int id, android.graphics.Rect r) {
+        p(c).edit().putString("wb_" + id, r.flattenToString()).apply();
     }
 
     /** How far "Dim with notes" dims, 0..100 (default 80). */

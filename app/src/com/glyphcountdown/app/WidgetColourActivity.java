@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * Settings › Widget colour: Lines (the wallpaper's colours, plus Plain), Background (Nothing's Pad,
- * Graphite, Carbon and White, plus the wallpaper's colours) and the Grid switch, with a live 2×2
+ * Graphite, Blur, Carbon and White, plus the wallpaper's colours) and the Grid switch, with a live 2×2
  * preview. Read from the wallpaper itself, so Nothing's dynamic theme doesn't affect it.
  */
 public class WidgetColourActivity extends Activity {
@@ -30,6 +30,8 @@ public class WidgetColourActivity extends Activity {
     private Palette pal;
     private float dp;
     private ImageView preview;
+    private View accessRow;
+    private TextView blurHint;
     private final List<Swatch> swatches = new ArrayList<>();
     private final List<BgSwatch> backgrounds = new ArrayList<>();
 
@@ -95,17 +97,26 @@ public class WidgetColourActivity extends Activity {
         List<Integer> nothing = new ArrayList<>();
         nothing.add(Prefs.BG_PAD);
         nothing.add(Prefs.BG_GRAPHITE);
+        nothing.add(Prefs.BG_BLUR);
         nothing.add(Prefs.BG_CARBON);
         nothing.add(Prefs.BG_WHITE);
         bgGrid(col, nothing);
         List<Integer> wallBg = WidgetColours.fromWallpaper(this);
         int bgPicked = Prefs.widgetBackground(this);
         // a background picked from an earlier wallpaper stays on offer
-        if ((bgPicked < Prefs.BG_PAD || bgPicked > Prefs.BG_WHITE) && !wallBg.contains(bgPicked)) wallBg.add(0, bgPicked);
+        if (Prefs.isWallpaperBackground(bgPicked) && !wallBg.contains(bgPicked)) wallBg.add(0, bgPicked);
         if (!wallBg.isEmpty()) {
             subsection(col, "FROM YOUR WALLPAPER", 26);  // clear of the swatch labels above
             bgGrid(col, wallBg);
         }
+        blurHint = text("Tap each widget once after placing or moving it, so its blur lines up with the wallpaper behind it.",
+                12, GREY, Fonts.mono(this));
+        blurHint.setLineSpacing(0, 1.3f);
+        LinearLayout.LayoutParams bh = new LinearLayout.LayoutParams(-1, -2);
+        bh.topMargin = px(16);
+        col.addView(blurHint, bh);
+        accessRow = accessRow();
+        col.addView(accessRow, new LinearLayout.LayoutParams(-1, -2));
         col.addView(gridToggle(), new LinearLayout.LayoutParams(-1, -2));
 
         TextView note = text("Lines colour the widgets and this app; the background is for the widgets only. On a light background the drawing turns dark so it stays readable. "
@@ -200,9 +211,59 @@ public class WidgetColourActivity extends Activity {
         switch (bg) {
             case Prefs.BG_PAD: return "Pad";
             case Prefs.BG_GRAPHITE: return "Graphite";
+            case Prefs.BG_BLUR: return "Blur";
             case Prefs.BG_CARBON: return "Carbon";
             case Prefs.BG_WHITE: return "White";
             default: return WidgetColours.name(bg);
+        }
+    }
+
+    /** Shown with Blur until All files access is on: explains it and opens the system page. */
+    private View accessRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(px(72));
+        row.setPadding(0, px(16), 0, px(16));
+        row.setBackground(Pad.ruled(pal, dp));
+        row.setClickable(true);
+        row.setFocusable(true);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.addView(text("Allow wallpaper access", 15, WHITE, Fonts.monoBold(this)));
+        TextView s = text("Blur reads your wallpaper, which Android only allows with All files access. "
+                + "Parallax uses it for nothing else. Until then, Blur shows Graphite.", 12, GREY, Fonts.mono(this));
+        s.setLineSpacing(0, 1.3f);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
+        sl.topMargin = px(4);
+        texts.addView(s, sl);
+        row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(px(24), px(24));
+        il.leftMargin = px(16);
+        row.addView(new Pad.Icon(this, pal, Pad.Icon.CHEVRON), il);
+        row.setContentDescription("Allow wallpaper access, for Blur. Opens Android settings");
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    startActivity(Frost.accessSettings(WidgetColourActivity.this));
+                } catch (RuntimeException e) {
+                    startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                }
+            }
+        });
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2);
+        wl.topMargin = px(16);
+        wrap.addView(row, wl);
+        return wrap;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (preview != null) {
+            refresh();   // back from the All files access page
+            if (Prefs.widgetBackground(this) == Prefs.BG_BLUR) WidgetUpdater.updateAll(this);
         }
     }
 
@@ -249,6 +310,9 @@ public class WidgetColourActivity extends Activity {
 
     private void refresh() {
         int bgPicked = Prefs.widgetBackground(this);
+        boolean blur = bgPicked == Prefs.BG_BLUR, access = Frost.hasAccess();
+        if (accessRow != null) accessRow.setVisibility(blur && !access ? View.VISIBLE : View.GONE);
+        if (blurHint != null) blurHint.setVisibility(blur && access ? View.VISIBLE : View.GONE);
         for (BgSwatch b : backgrounds) {
             boolean on = b.bg == bgPicked;
             b.selected = on;
@@ -267,8 +331,15 @@ public class WidgetColourActivity extends Activity {
         TimerState st = TimerState.get();
         st.load(this);
         int size = px(200);
+        android.graphics.Bitmap frost = null;
+        if (blur && access) {   // the preview shows the wallpaper from the middle of the screen
+            android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+            int half = Math.round(85 * dp);
+            frost = Frost.frosted(this, new android.graphics.Rect(m.widthPixels / 2 - half, m.heightPixels / 2 - half,
+                    m.widthPixels / 2 + half, m.heightPixels / 2 + half), size, size);
+        }
         preview.setImageBitmap(WidgetRenderer.render(this, WidgetRenderer.K4, size, size, st, dark,
-                Prefs.get(this, Prefs.TRANSLUCENT), bgPicked, Prefs.widgetGrid(this), picked));
+                Prefs.get(this, Prefs.TRANSLUCENT), bgPicked, Prefs.widgetGrid(this), picked, frost));
     }
 
     private void section(LinearLayout col, String label) {
@@ -364,6 +435,12 @@ public class WidgetColourActivity extends Activity {
             p.setStyle(Paint.Style.FILL);
             p.setColor(card != 0 ? card : 0xFF14191B);
             c.drawCircle(cx, cy, rad, p);
+            if (bg == Prefs.BG_BLUR) {   // frosted: a soft light falling across graphite
+                p.setShader(new android.graphics.RadialGradient(cx - rad * .35f, cy - rad * .45f, rad * 1.3f,
+                        0x66D8DCDE, 0x00D8DCDE, android.graphics.Shader.TileMode.CLAMP));
+                c.drawCircle(cx, cy, rad, p);
+                p.setShader(null);
+            }
             if (card == 0) {   // the drafting pad: its isometric grid
                 c.save();
                 android.graphics.Path clip = new android.graphics.Path();
