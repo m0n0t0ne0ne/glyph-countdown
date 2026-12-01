@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 /** On/off settings from the Settings screen. */
 final class Prefs {
-    static final String TRANSLUCENT = "widget_translucent",
+    static final String TRANSLUCENT = "widget_translucent", GRAPHITE = "widget_graphite",
             VIBRATE = "alarm_vibrate", SCREEN_OFF_ONLY = "matrix_screen_off_only", SYNC = "anim_sync",
             DIM = "anim_dim", PICKUP_DISMISS = "pickup_dismiss";
     private static final String ANIM = "times_up_animation";
@@ -17,7 +17,7 @@ final class Prefs {
     }
 
     static boolean get(Context c, String key) {
-        return p(c).getBoolean(key, !TRANSLUCENT.equals(key)); // everything but translucency defaults on
+        return p(c).getBoolean(key, !TRANSLUCENT.equals(key) && !GRAPHITE.equals(key)); // all on but translucency and graphite
     }
 
     static void set(Context c, String key, boolean on) {

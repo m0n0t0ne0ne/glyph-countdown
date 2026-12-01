@@ -23,8 +23,12 @@ final class IsoPad {
         int pad, ink, grid, back, acc, sub, alpha = 0xFF;
     }
 
-    static Ink ink(boolean dark, int colour, boolean translucent, TimerState st) {
+    static Ink ink(boolean dark, int colour, boolean translucent, boolean graphite, TimerState st) {
         Ink c = base(dark, colour);
+        if (graphite) {   // a plain card like Nothing's own widgets: neutral grey, no drafting grid
+            c.pad = dark ? 0xFF303031 : 0xFFEDEDEE;
+            c.grid = 0;
+        }
         if (st.mode == TimerState.PAUSE) { c.ink = c.sub; c.acc = c.sub; c.back = dark ? 0xFF3A4448 : 0xFFB9C2C6; }
         if (st.mode == TimerState.DONE) {
             int red = dark ? 0xFFFF5A5A : 0xFFD62E2E;
@@ -121,6 +125,7 @@ final class IsoPad {
         if (round) clip.addCircle(w / 2f, h / 2f, Math.min(w, h) / 2f, Path.Direction.CW);
         else clip.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW);
         cv.drawPath(clip, p);
+        if (c.grid == 0) return;   // graphite: no grid
         cv.save();
         cv.clipPath(clip);
         p.setColor(c.grid);

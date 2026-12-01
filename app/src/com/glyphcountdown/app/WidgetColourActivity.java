@@ -149,7 +149,7 @@ public class WidgetColourActivity extends Activity {
         st.load(this);
         int size = px(200);
         preview.setImageBitmap(WidgetRenderer.render(this, WidgetRenderer.K4, size, size, st, dark,
-                Prefs.get(this, Prefs.TRANSLUCENT), picked));
+                Prefs.get(this, Prefs.TRANSLUCENT), Prefs.get(this, Prefs.GRAPHITE), picked));
     }
 
     private void section(LinearLayout col, String label) {

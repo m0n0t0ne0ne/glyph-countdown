@@ -38,14 +38,15 @@ final class WidgetRenderer {
     /**
      * Draws one widget. colour: the colour picked in Settings › Widget colour (0 = the plain
      * drafting colours). It retints the grid, back edges and dimension; paused stays grey and
-     * time's up stays red.
+     * time's up stays red. graphite: a plain neutral card without the grid (Settings › Graphite
+     * background), to sit with Nothing's own widgets.
      */
     static Bitmap render(Context c, int kind, int w, int h, TimerState st, boolean dark, boolean translucent,
-                         int colour) {
+                         boolean graphite, int colour) {
         Bitmap bm = Bitmap.createBitmap(Math.max(w, 1), Math.max(h, 1), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(bm);
         // 2.3: every size is drawn as the Isometric Pad (see IsoPad)
-        IsoPad.draw(c, cv, kind, w, h, st, IsoPad.ink(dark, colour, translucent, st));
+        IsoPad.draw(c, cv, kind, w, h, st, IsoPad.ink(dark, colour, translucent, graphite, st));
         return bm;
     }
 

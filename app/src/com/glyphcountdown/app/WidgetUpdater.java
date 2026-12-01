@@ -41,6 +41,7 @@ final class WidgetUpdater {
 
             TimerState st = TimerState.get();
             boolean translucent = Prefs.get(c, Prefs.TRANSLUCENT);
+            boolean graphite = Prefs.get(c, Prefs.GRAPHITE);
             int colour = Prefs.widgetColour(c);
             // Both appearances are sent; the layout and layout-night variants each show one, so the
             // widget follows Settings › Display › Appearance even when this app isn't running.
@@ -49,10 +50,10 @@ final class WidgetUpdater {
             String theme = Palette.choice(c);
             Bitmap light, dark;
             if (Palette.PHONE.equals(theme)) {
-                light = WidgetRenderer.render(c, kind, w, h, st, false, translucent, colour);
-                dark = WidgetRenderer.render(c, kind, w, h, st, true, translucent, colour);
+                light = WidgetRenderer.render(c, kind, w, h, st, false, translucent, graphite, colour);
+                dark = WidgetRenderer.render(c, kind, w, h, st, true, translucent, graphite, colour);
             } else {
-                light = dark = WidgetRenderer.render(c, kind, w, h, st, Palette.DARK.equals(theme), translucent, colour);
+                light = dark = WidgetRenderer.render(c, kind, w, h, st, Palette.DARK.equals(theme), translucent, graphite, colour);
             }
             String pkg = c.getPackageName();
             int layout = res(c, "layout", kind == WidgetRenderer.K1 ? "widget_1x1"
