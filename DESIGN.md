@@ -297,7 +297,7 @@ Ink, sub, faint, rule and alarm are fixed or derived, so legibility never depend
 
 **The Readable Red Rule.** Red as small text always uses `acc-text`, stepped toward ink in tenths until it reaches 4.5:1 on the pad. Lines and shapes may use the raw red.
 
-**The Retint, Not Repaint Rule.** The widget colour moves pad, grid, back and red; it never touches ink, secondary ink or alarm.
+**The Retint, Not Repaint Rule.** The widget colour moves pad, grid, back and red; it never touches ink, secondary ink or alarm. Since 2.4.7 the widgets' Z dimension can take its own colour (Widget colour › Z), picked apart from the lines; the app's red is unchanged by it, and the Widget colour page itself always keeps the plain colours.
 
 ### Website
 The site declares the same tokens as CSS custom properties (`--pad`, `--ink`, `--grid`, `--back`, `--acc`, `--acc-text`, `--sub`, `--faint`, `--rule`, `--alarm`) with the light values on `:root` and the `-dark` values under `prefers-color-scheme: dark`. The ground is `pad` / `pad-dark`, ruled in `grid` / `grid-dark`. Two colours exist only on the web:
@@ -435,7 +435,7 @@ The time HH:MM:SS drawn as seven-segment hairlines on the isometric grid. Front 
 The Glyph Matrix preview is a disc: pad fill, ink outline, and each LED drawn as a dot from grid blue (off) to ink (full), with even a dim LED lifted to at least 35% so it reads against an unlit one. Behind it, a back-blue circle and two tangents extrude the disc by the time left. A ring of 30 ticks surrounds it like a protractor: lit ticks in ink (2.6 units), unlit in back-edge blue (1.4 units), every fifth longer. While setting, a red ring handle rides the ticks and fills while dragged. The same disc, at 140dp or 48dp, previews countdown styles and time's-up animations.
 
 ### The widgets
-The home-screen widgets are the same drawing on a rounded or round pad with a 10-unit ruling: the extruded time with its Z dimension and a LEFT / SET ruled table on the 2×2, time and SET on the 2×1, one extruded number with its unit on the 1×1.
+The home-screen widgets are the same drawing on a rounded or round pad with a 10-unit ruling: the extruded time with its Z dimension (2.4.7: hairline extension lines run right from the last digit's front and back top corners to two dots, a solid line joins them, and the Z sits past the back dot) and a LEFT / SET ruled table on the 2×2, time and SET on the 2×1, one extruded number with its unit on the 1×1.
 
 ### Website components
 - **Buttons:** 52px tall, 24px side padding, 12px corners, 1.2px ink outline, 14px bold caps tracked 0.22em, with an 18px drawn download arrow where it applies. One ink-filled primary per view, Download APK; the rest are outlines (Parts list). Hover fills outlines with ink at 8%.

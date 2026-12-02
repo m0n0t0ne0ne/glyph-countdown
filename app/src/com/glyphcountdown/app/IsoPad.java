@@ -43,10 +43,13 @@ final class IsoPad {
         return (0.299f * Color.red(card) + 0.587f * Color.green(card) + 0.114f * Color.blue(card)) / 255f > .55f;
     }
 
-    static Ink ink(boolean dark, int colour, boolean translucent, int bg, boolean grid, TimerState st) {
+    /** z: the Z colour picked on the Widget colour page (WidgetColours.Z_NAMES), or "" for Plain's red. */
+    static Ink ink(boolean dark, int colour, String z, boolean translucent, int bg, boolean grid, TimerState st) {
         int card = card(bg);
         if (card != 0) dark = !lightCard(card);   // the drawing turns dark on a light card
         Ink c = base(dark, colour);
+        int zc = WidgetColours.z(z, dark);
+        if (zc != 0) c.acc = zc;
         if (card != 0) {
             c.pad = card;
             c.grid = mix(card, c.ink, .14f);
@@ -110,11 +113,12 @@ final class IsoPad {
         if (kind == WidgetRenderer.K4) {
             float k = Math.min(w, h) / 170f, ox = (w - 170 * k) / 2, oy = (h - 170 * k) / 2;
             pad(cv, w, h, 22 * Math.min(w, h) / 170f, c, k, false);
-            float maxD = 18, s = fit(time, 24, 150 - 20 - maxD * .866f - 10);
+            // room on the right for the Z dimension: extension lines, dots and the Z past the back corner
+            float maxD = 18, s = fit(time, 24, 150 - 20 - maxD * .866f - 16);
             float d = maxD * f, x0 = 20, y0 = 46;
             wire(cv, time, ox + x0 * k, oy + y0 * k, s * k, d * k, 2.6f * k, c);
-            float dx = ox + (x0 + width(time, s) + 5) * k;
-            if (d > .5f) dimension(cv, dx, oy + y0 * k, dx + d * .866f * k, oy + (y0 - d * .5f) * k, k, c, mono);
+            float fx = ox + (x0 + width(time, s)) * k;   // the last digit's front top-right corner
+            if (d > .5f) dimension(cv, fx, oy + y0 * k, fx + d * .866f * k, oy + (y0 - d * .5f) * k, k, c, mono);
             // ruled table: LEFT and SET, right-aligned like a running-time list
             text(cv, mono, "LEFT", ox + 20 * k, oy + 124 * k, 8 * k, c.ink, c.alpha, false);
             text(cv, mono, time, ox + 150 * k, oy + 124 * k, 8 * k, c.ink, c.alpha, true);
@@ -257,15 +261,30 @@ final class IsoPad {
         }
     }
 
-    /** A drafting dimension: line, end ticks, and the label Z. */
-    private static void dimension(Canvas cv, float x1, float y1, float x2, float y2, float k, Ink c, Paint mono) {
-        Paint p = stroke(withAlpha(c.acc, c.alpha), Math.max(1f, .8f * k));
-        double a = Math.atan2(y2 - y1, x2 - x1);
-        float nx = (float) -Math.sin(a) * 3 * k, ny = (float) Math.cos(a) * 3 * k;
-        cv.drawLine(x1, y1, x2, y2, p);
-        cv.drawLine(x1 - nx, y1 - ny, x1 + nx, y1 + ny, p);
-        cv.drawLine(x2 - nx, y2 - ny, x2 + nx, y2 + ny, p);
-        text(cv, mono, "Z", (x1 + x2) / 2 + 4 * k, (y1 + y2) / 2 - 3 * k, 6.5f * k, c.acc, c.alpha, false);
+    /**
+     * The Z dimension (2.4.7), measuring the depth between the last digit's front top-right corner
+     * (fx, fy) and its back one (bx, by): a thin extension line runs straight right from each corner
+     * to a dot, a solid line joins the dots along the depth, and the Z sits past the back dot, clear
+     * of every stroke.
+     */
+    private static void dimension(Canvas cv, float fx, float fy, float bx, float by, float k, Ink c, Paint mono) {
+        int col = withAlpha(c.acc, c.alpha);
+        Paint ext = stroke(col, Math.max(1f, .5f * k));
+        float gap = 1.5f * k, off = 8 * k;
+        cv.drawLine(fx + gap, fy, fx + off, fy, ext);
+        cv.drawLine(bx + gap, by, bx + off, by, ext);
+        float ax = fx + off, ay = fy, cx = bx + off, cy = by;
+        cv.drawLine(ax, ay, cx, cy, stroke(col, Math.max(1f, .8f * k)));
+        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setColor(col);
+        cv.drawCircle(ax, ay, 1.5f * k, dot);
+        cv.drawCircle(cx, cy, 1.5f * k, dot);
+        float len = (float) Math.hypot(cx - ax, cy - ay), ux = len > 0 ? (cx - ax) / len : 1, uy = len > 0 ? (cy - ay) / len : 0;
+        float zx = cx + ux * 7.5f * k, zy = cy + uy * 7.5f * k, size = 8.5f * k;
+        mono.setTextSize(size);
+        mono.setColor(col);
+        mono.setTextAlign(Paint.Align.CENTER);
+        cv.drawText("Z", zx, zy + size * .35f, mono);   // centred on the point, past the back dot
     }
 
     private static void rule(Canvas cv, float x1, float x2, float y, float k, Ink c) {

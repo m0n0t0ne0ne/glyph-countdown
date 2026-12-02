@@ -84,6 +84,10 @@ final class Palette {
 
     static Palette of(Context c) { return new Palette(isDark(c), Prefs.widgetColour(c)); }
 
+    /** The plain drafting colours, whatever the widget colour: the Widget colour page itself, so
+     *  picking a colour changes only the widget preview, never the page around it. */
+    static Palette plain(Context c) { return new Palette(isDark(c), 0); }
+
     /** True when the theme or the widget colour changed since this palette was made: redraw the screen. */
     boolean stale(Context c) { return isDark(c) != dark || Prefs.widgetColour(c) != colour; }
 

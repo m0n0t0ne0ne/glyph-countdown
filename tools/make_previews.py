@@ -55,15 +55,29 @@ def wire(d, txt, x0, y0, s, dep, fw, t):
             x += 1.45 * s
 
 
+def zdim(d, fx, fy, dep, k, col):
+    """The Z dimension (2.4.7), as IsoPad.dimension: extension lines run right from the last digit's
+    front and back top-right corners to dots, a solid line joins the dots, the Z sits past the back dot."""
+    bx, by, gap, off = fx + dep * .866 * k, fy - dep * .5 * k, 1.5 * k, 8 * k
+    for x, y in ((fx, fy), (bx, by)):
+        d.line([(x + gap, y), (x + off, y)], fill=col, width=max(1, round(.5 * k)))
+    ax, cx = fx + off, bx + off
+    d.line([(ax, fy), (cx, by)], fill=col, width=max(1, round(.8 * k)))
+    r = 1.5 * k
+    for x, y in ((ax, fy), (cx, by)): d.ellipse([x - r, y - r, x + r, y + r], fill=col)
+    ln = max(1e-6, ((cx - ax) ** 2 + (by - fy) ** 2) ** .5); ux, uy = (cx - ax) / ln, (by - fy) / ln
+    d.text((cx + ux * 7.5 * k, by + uy * 7.5 * k), "Z", font=mono(8.5 * k), fill=col, anchor="mm")
+
+
 def make(theme, suffix):
     t = THEMES[theme]
     # 2x2
     W = 510 * S // 2; k = W / 170
     im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     pad(im, d, W, W, 22 * k, t, k); d = ImageDraw.Draw(im)
-    s = 24; wire(d, "25:00", 20 * k, 46 * k, min(s, s * 104.4 / width("25:00", s)) * k, 18 * k, 2.6 * k, t)
-    tw = width("25:00", min(s, s * 104.4 / width("25:00", s)))
-    x1 = (20 + tw + 5) * k; d.line([(x1, 46 * k), (x1 + 18 * .866 * k, (46 - 9) * k)], fill=t["acc"], width=max(1, round(.8 * k)))
+    s = 24; wire(d, "25:00", 20 * k, 46 * k, min(s, s * 98.4 / width("25:00", s)) * k, 18 * k, 2.6 * k, t)
+    tw = width("25:00", min(s, s * 98.4 / width("25:00", s)))
+    zdim(d, (20 + tw) * k, 46 * k, 18, k, t["acc"])
     f = mono(8 * k)
     d.text((20 * k, 124 * k), "LEFT", font=f, fill=t["ink"], anchor="ls"); d.text((150 * k, 124 * k), "25:00", font=f, fill=t["ink"], anchor="rs")
     d.line([(20 * k, 128 * k), (150 * k, 128 * k)], fill=t["ink"], width=max(1, round(.5 * k)))

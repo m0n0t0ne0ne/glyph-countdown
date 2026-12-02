@@ -54,6 +54,15 @@ final class Prefs {
         p(c).edit().putInt("widget_colour", colour).remove("widget_wallpaper_colours").apply();
     }
 
+    /** The Z dimension's colour on the widgets (one of WidgetColours.Z_NAMES), or "" for Plain's red. */
+    static String widgetZ(Context c) {
+        return p(c).getString("widget_z", "");
+    }
+
+    static void setWidgetZ(Context c, String name) {
+        p(c).edit().putString("widget_z", name).apply();
+    }
+
     /** Widget background (Settings › Widget colour › Background): one of the BG_ sentinels, or a
      *  wallpaper colour as an opaque ARGB int. */
     static final int BG_PAD = 0, BG_GRAPHITE = 1, BG_CARBON = 2, BG_WHITE = 3, BG_BLUR = 4;

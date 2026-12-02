@@ -155,9 +155,41 @@ final class WidgetColours {
         return fromHsl(t[0], Math.min(t[1], 0.35f), dark ? 0.22f : 0.87f);
     }
 
+    // ---- fixed colours (2.4.7), offered next to the wallpaper's
+
+    /** Line colours that don't depend on the wallpaper; tuned per card like a wallpaper colour. */
+    static final int[] LINE_FIXED = {0xFFE07A2E, 0xFFD9A030, 0xFF8DB83A, 0xFF3FA65E, 0xFF2FA39C, 0xFF3A86D4,
+            0xFF5A6BD8, 0xFF8E5CD6, 0xFFC04FA8, 0xFFD0607E, 0xFF808890, 0xFFE4E8EA};
+    private static final String[] LINE_FIXED_NAMES = {"Orange", "Amber", "Lime", "Green", "Teal", "Blue",
+            "Indigo", "Violet", "Magenta", "Rose", "Grey", "Silver"};
+
+    static boolean isFixed(int colour) {
+        for (int f : LINE_FIXED) if (f == colour) return true;
+        return false;
+    }
+
+    /**
+     * Z colours, picked separately from the lines: each has its own shade for the dark drawing and
+     * for the light one, so the Z keeps 4:1 or better on the Pad, Graphite, Carbon and White.
+     */
+    static final String[] Z_NAMES = {"Orange", "Amber", "Lime", "Green", "Teal", "Blue",
+            "Indigo", "Violet", "Magenta", "Rose", "Grey", "Mono"};
+    private static final int[] Z_DARK = {0xFFFF9A3D, 0xFFFFC247, 0xFFC6F25C, 0xFF5FE39A, 0xFF4FE0D6, 0xFF5CB6FF,
+            0xFF8F9DFF, 0xFFC39BFF, 0xFFFF7DE6, 0xFFFF8FA8, 0xFFC2C9CC, 0xFFFFFFFF};
+    private static final int[] Z_LIGHT = {0xFFB35A0A, 0xFF8F6500, 0xFF557A00, 0xFF18804A, 0xFF0E7F79, 0xFF1F62B8,
+            0xFF3F4FC2, 0xFF7040C4, 0xFFA8288F, 0xFFB8364F, 0xFF5A6468, 0xFF1F2427};
+
+    /** The Z colour for the dark or light drawing, or 0 for Plain (the drafting red). */
+    static int z(String name, boolean dark) {
+        if (name == null) return 0;
+        for (int i = 0; i < Z_NAMES.length; i++) if (Z_NAMES[i].equals(name)) return dark ? Z_DARK[i] : Z_LIGHT[i];
+        return 0;
+    }
+
     /** A plain name for the colour, from its hue. */
     static String name(int colour) {
         if (colour == 0) return "Plain";
+        for (int i = 0; i < LINE_FIXED.length; i++) if (LINE_FIXED[i] == colour) return LINE_FIXED_NAMES[i];
         if (neutral(colour)) {
             float[] h = hsl(colour);
             boolean cool = chroma(colour) >= 0.02f && h[0] >= 180 && h[0] <= 300;

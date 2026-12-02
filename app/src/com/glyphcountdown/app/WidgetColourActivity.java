@@ -20,9 +20,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Settings › Widget colour: Lines (the wallpaper's colours, plus Plain), Background (Nothing's Pad,
- * Graphite, Blur, Carbon and White, plus the wallpaper's colours) and the Grid switch, with a live 2×2
- * preview. Read from the wallpaper itself, so Nothing's dynamic theme doesn't affect it.
+ * Settings › Widget colour: Lines (the wallpaper's colours, Plain, then fixed colours), Z (the
+ * dimension's own colour, 2.4.7), Background (Nothing's Pad, Graphite, Blur, Carbon and White, plus
+ * the wallpaper's colours) and the Grid switch, under a live 2×2 preview pinned at the top. Read from
+ * the wallpaper itself, so Nothing's dynamic theme doesn't affect it. The page keeps the plain
+ * drafting colours: picks change only the widgets.
  */
 public class WidgetColourActivity extends Activity {
     private int BLACK, WHITE, GREY;
@@ -33,12 +35,14 @@ public class WidgetColourActivity extends Activity {
     private View accessRow;
     private TextView blurHint;
     private final List<Swatch> swatches = new ArrayList<>();
+    private final List<Swatch> zSwatches = new ArrayList<>();
     private final List<BgSwatch> backgrounds = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        pal = Palette.of(this);
+        // the page keeps the plain drafting colours: a pick changes the widget preview, not the page
+        pal = Palette.plain(this);
         BLACK = pal.bg; WHITE = pal.fg; GREY = pal.grey; dark = pal.dark;
         Palette.applyBars(this, pal);
         dp = getResources().getDisplayMetrics().density;
@@ -47,38 +51,47 @@ public class WidgetColourActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackground(Pad.ground(pal, dp));
+        // pinned at the top: the header and the live preview; the choices scroll underneath
+        final LinearLayout frame = new LinearLayout(this);
+        frame.setOrientation(LinearLayout.VERTICAL);
+        root.addView(frame, new FrameLayout.LayoutParams(-1, -1));
+        final LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.VERTICAL);
+        top.setBackground(Pad.ruled(pal, dp));   // a hairline where the choices slide under
+        frame.addView(top, new LinearLayout.LayoutParams(-1, -2));
         ScrollView scroll = new ScrollView(this);
         final LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
-        root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        frame.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
                 android.graphics.Insets b = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                col.setPadding(px(24) + b.left, px(20) + b.top, px(24) + b.right, px(24) + b.bottom);
+                top.setPadding(px(24) + b.left, px(20) + b.top, px(24) + b.right, px(16));
+                col.setPadding(px(24) + b.left, 0, px(24) + b.right, px(24) + b.bottom);
                 return WindowInsets.CONSUMED;
             }
         });
 
         LinearLayout header = Pad.header(this, pal, "Widget colour", "Back to settings", dp);
-        col.addView(header);
+        top.addView(header);
 
         // live preview of the 2×2 in the current timer state
         preview = new ImageView(this);
         preview.setContentDescription("Preview of the 2×2 widget");
-        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(200), px(200));
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(180), px(180));
         pl.gravity = Gravity.CENTER_HORIZONTAL;
-        pl.topMargin = px(20);
-        col.addView(preview, pl);
+        pl.topMargin = px(16);
+        top.addView(preview, pl);
 
         int picked = Prefs.widgetColour(this);
         List<Integer> wall = WidgetColours.fromWallpaper(this);
         // a colour picked from an earlier wallpaper stays on offer
-        if (picked != 0 && !wall.contains(picked)) wall.add(0, picked);
+        if (picked != 0 && !WidgetColours.isFixed(picked) && !wall.contains(picked)) wall.add(0, picked);
 
-        // Lines: the wallpaper's colours, then Plain
+        // Lines: the wallpaper's colours, then Plain, then the fixed colours
         section(col, "LINES");
-        caption(col, "The time, edges and dimension");
+        caption(col, "The back edges and the grid");
         List<Integer> lines = new ArrayList<>(wall);
         lines.add(0);
         grid(col, lines);
@@ -97,6 +110,18 @@ public class WidgetColourActivity extends Activity {
             ml.topMargin = px(12);
             col.addView(none, ml);
         }
+        subsection(col, "MORE COLOURS", 26);
+        List<Integer> fixed = new ArrayList<>();
+        for (int f : WidgetColours.LINE_FIXED) fixed.add(f);
+        grid(col, fixed);
+
+        // Z: the dimension's own colour, picked apart from the lines
+        section(col, "Z");
+        caption(col, "The dimension that measures the time left");
+        List<String> zs = new ArrayList<>();
+        zs.add("");
+        for (String n : WidgetColours.Z_NAMES) zs.add(n);
+        zGrid(col, zs);
 
         // Background: Nothing's cards, then the wallpaper's colours
         section(col, "BACKGROUND");
@@ -126,14 +151,6 @@ public class WidgetColourActivity extends Activity {
         accessRow = accessRow();
         col.addView(accessRow, new LinearLayout.LayoutParams(-1, -2));
         col.addView(gridToggle(), new LinearLayout.LayoutParams(-1, -2));
-
-        TextView note = text("Lines colour the widgets and this app; the background is for the widgets only. On a light background the drawing turns dark so it stays readable. "
-                + "Paused stays grey and time's up stays red. Your picks stay when you change wallpaper; come back here to see the new wallpaper's colours.",
-                12, GREY, Fonts.mono(this));
-        note.setLineSpacing(0, 1.3f);
-        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
-        nl.topMargin = px(24);
-        col.addView(note, nl);
 
         setContentView(root);
         refresh();
@@ -167,8 +184,7 @@ public class WidgetColourActivity extends Activity {
                 @Override public void onClick(View v) {
                     Prefs.setWidgetColour(WidgetColourActivity.this, colour);
                     WidgetUpdater.updateAll(WidgetColourActivity.this);
-                    if (pal.stale(WidgetColourActivity.this)) recreate(); // the app takes the colour too
-                    else refresh();
+                    refresh();   // only the preview changes; the page keeps its plain colours
                 }
             });
             row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
@@ -177,6 +193,46 @@ public class WidgetColourActivity extends Activity {
         // keep the last row's cells the same width as full rows
         while (row != null && row.getChildCount() < 4) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
     }
+
+    /** Z colours: the same round swatches, each half the Z as it shows on the dark and light drawing. */
+    private void zGrid(LinearLayout col, List<String> names) {
+        LinearLayout row = null;
+        for (int i = 0; i < names.size(); i++) {
+            if (i % 4 == 0) {
+                row = new LinearLayout(this);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+                rl.topMargin = i == 0 ? 0 : px(14);
+                col.addView(row, rl);
+            }
+            final String z = names.get(i);
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.setClickable(true);
+            cell.setFocusable(true);
+            Swatch sw = new Swatch(z);
+            cell.addView(sw, new LinearLayout.LayoutParams(px(64), px(64)));
+            TextView label = text(zName(z).toUpperCase(), 10, GREY, Fonts.monoBold(this));
+            label.setLetterSpacing(0.12f);
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-2, -2);
+            ll.topMargin = px(8);
+            cell.addView(label, ll);
+            sw.label = label;
+            sw.cell = cell;
+            cell.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Prefs.setWidgetZ(WidgetColourActivity.this, z);
+                    WidgetUpdater.updateAll(WidgetColourActivity.this);
+                    refresh();
+                }
+            });
+            row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+            zSwatches.add(sw);
+        }
+        while (row != null && row.getChildCount() < 4) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+    }
+
+    private static String zName(String z) { return z.isEmpty() ? "Plain" : z; }
 
     private void bgGrid(LinearLayout col, List<Integer> bgs) {
         LinearLayout row = null;
@@ -334,11 +390,19 @@ public class WidgetColourActivity extends Activity {
             s.selected = on;
             s.invalidate();
             s.label.setTextColor(on ? pal.ink : pal.sub);
-            s.cell.setContentDescription(WidgetColours.name(s.colour) + (on ? ", selected" : ""));
+            s.cell.setContentDescription(WidgetColours.name(s.colour) + " lines" + (on ? ", selected" : ""));
+        }
+        String zPicked = Prefs.widgetZ(this);
+        for (Swatch s : zSwatches) {
+            boolean on = s.z.equals(zPicked);
+            s.selected = on;
+            s.invalidate();
+            s.label.setTextColor(on ? pal.ink : pal.sub);
+            s.cell.setContentDescription(zName(s.z) + " Z" + (on ? ", selected" : ""));
         }
         TimerState st = TimerState.get();
         st.load(this);
-        int size = px(200);
+        int size = px(180);
         android.graphics.Bitmap frost = null;
         if (blur && access) {   // the preview shows the wallpaper from the middle of the screen
             android.util.DisplayMetrics m = getResources().getDisplayMetrics();
@@ -391,6 +455,9 @@ public class WidgetColourActivity extends Activity {
     /** A round swatch: left half as it shows on the dark widget, right half on the light one. */
     class Swatch extends View {
         final int colour;
+        /** For a Z swatch: the Z colour's name ("" = Plain); null on a Lines swatch. */
+        final String z;
+        private final int darkHalf, lightHalf;
         boolean selected;
         TextView label;
         View cell;
@@ -400,6 +467,18 @@ public class WidgetColourActivity extends Activity {
         Swatch(int colour) {
             super(WidgetColourActivity.this);
             this.colour = colour;
+            this.z = null;
+            darkHalf = colour == 0 ? 0xFF4F8797 : WidgetColours.lit(colour, true);
+            lightHalf = colour == 0 ? 0xFF7FB3C4 : WidgetColours.lit(colour, false);
+        }
+
+        Swatch(String z) {
+            super(WidgetColourActivity.this);
+            this.colour = 0;
+            this.z = z;
+            int d = WidgetColours.z(z, true), l = WidgetColours.z(z, false);
+            darkHalf = d != 0 ? d : 0xFFFF7A52;   // Plain: the drafting red
+            lightHalf = l != 0 ? l : 0xFFD64B2A;
         }
 
         @Override protected void onDraw(Canvas c) {
@@ -407,9 +486,9 @@ public class WidgetColourActivity extends Activity {
             float ring = 2 * dp, gap = 3 * dp, rad = Math.min(w, h) / 2 - ring - gap;
             r.set(cx - rad, cy - rad, cx + rad, cy + rad);
             p.setStyle(Paint.Style.FILL);
-            p.setColor(colour == 0 ? 0xFF4F8797 : WidgetColours.lit(colour, true));
+            p.setColor(darkHalf);
             c.drawArc(r, 90, 180, true, p);
-            p.setColor(colour == 0 ? 0xFF7FB3C4 : WidgetColours.lit(colour, false));
+            p.setColor(lightHalf);
             c.drawArc(r, 270, 180, true, p);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(1, dp));

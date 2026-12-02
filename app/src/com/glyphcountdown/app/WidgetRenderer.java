@@ -37,7 +37,8 @@ final class WidgetRenderer {
 
     /**
      * Draws one widget. colour: the colour picked in Settings › Widget colour (0 = the plain
-     * drafting colours). It retints the grid, back edges and dimension; paused stays grey and
+     * drafting colours). It retints the grid and back edges; the Z dimension takes its own colour
+     * (Prefs.widgetZ, read here); paused stays grey and
      * time's up stays red. bg: the card (Prefs.BG_* or a wallpaper colour; the drawing turns
      * dark on a light card); grid: the isometric grid on or off; frost: the blurred wallpaper patch
      * for Background › Blur (Frost), or null to fall back to Graphite.
@@ -47,7 +48,7 @@ final class WidgetRenderer {
         Bitmap bm = Bitmap.createBitmap(Math.max(w, 1), Math.max(h, 1), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(bm);
         // 2.3: every size is drawn as the Isometric Pad (see IsoPad)
-        IsoPad.Ink ink = IsoPad.ink(dark, colour, translucent, bg, grid, st);
+        IsoPad.Ink ink = IsoPad.ink(dark, colour, Prefs.widgetZ(c), translucent, bg, grid, st);
         if (bg == Prefs.BG_BLUR) ink.frost = frost;   // null until the wallpaper and position are known
         IsoPad.draw(c, cv, kind, w, h, st, ink);
         return bm;

@@ -24,10 +24,10 @@ def frame(t):
     bg = (0x0E, 0x12, 0x14) if theme == "dark" else (0xDD, 0xE3, 0xE5)
     im = Image.new("RGBA", (W, W), bg + (255,)); d = ImageDraw.Draw(im)
     pad(im, d, W, W, 22 * k, T, k); d = ImageDraw.Draw(im)
-    s0 = 24; s = min(s0, s0 * 104.4 / width(time, s0)); dep = 18 * f
+    s0 = 24; s = min(s0, s0 * 98.4 / width(time, s0)); dep = 18 * f
     wire(d, time, 20 * k, 46 * k, s * k, max(.01, dep) * k, 2.6 * k, T)
-    tw = width(time, s); x1 = (20 + tw + 5) * k
-    if dep > .3: d.line([(x1, 46 * k), (x1 + dep * .866 * k, (46 - dep * .5) * k)], fill=T["acc"], width=max(1, round(.8 * k)))
+    tw = width(time, s)
+    if dep > .5: zdim(d, (20 + tw) * k, 46 * k, dep, k, T["acc"])
     fn = mono(8 * k)
     d.text((20 * k, 124 * k), "LEFT", font=fn, fill=T["ink"], anchor="ls"); d.text((150 * k, 124 * k), time, font=fn, fill=T["ink"], anchor="rs")
     d.line([(20 * k, 128 * k), (150 * k, 128 * k)], fill=T["ink"], width=max(1, round(.5 * k)))
