@@ -24,7 +24,7 @@ def frame(t):
     bg = (0x0E, 0x12, 0x14) if theme == "dark" else (0xDD, 0xE3, 0xE5)
     im = Image.new("RGBA", (W, W), bg + (255,)); d = ImageDraw.Draw(im)
     pad(im, d, W, W, 22 * k, T, k); d = ImageDraw.Draw(im)
-    s0 = 24; s = min(s0, s0 * 98.4 / width(time, s0)); dep = 18 * f
+    s0 = 24; s = min(s0, s0 * 94.4 / width(time, s0)); dep = 18 * f
     wire(d, time, 20 * k, 46 * k, s * k, max(.01, dep) * k, 2.6 * k, T)
     tw = width(time, s)
     if dep > .5: zdim(d, (20 + tw) * k, 46 * k, dep, k, T["acc"])

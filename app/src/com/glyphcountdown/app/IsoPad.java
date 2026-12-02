@@ -116,7 +116,7 @@ final class IsoPad {
             float k = Math.min(w, h) / 170f, ox = (w - 170 * k) / 2, oy = (h - 170 * k) / 2;
             pad(cv, w, h, 22 * Math.min(w, h) / 170f, c, k, false);
             // room on the right for the Z dimension: extension lines, dots and the Z past the back corner
-            float maxD = 18, s = fit(time, 24, 150 - 20 - maxD * .866f - (c.classicZ ? 10 : 16));
+            float maxD = 18, s = fit(time, 24, 150 - 20 - maxD * .866f - (c.classicZ ? 10 : 20));
             float d = maxD * f, x0 = 20, y0 = 46;
             wire(cv, time, ox + x0 * k, oy + y0 * k, s * k, d * k, 2.6f * k, c);
             float fx = ox + (x0 + width(time, s)) * k;   // the last digit's front top-right corner
@@ -295,7 +295,7 @@ final class IsoPad {
             return;
         }
         Paint ext = stroke(col, Math.max(1f, .5f * k));
-        float gap = 1.5f * k, off = 8 * k;
+        float gap = 1.5f * k, off = 12 * k;   // 2.4.10: 12 units (was 8)
         cv.drawLine(fx + gap, fy, fx + off, fy, ext);
         cv.drawLine(bx + gap, by, bx + off, by, ext);
         float ax = fx + off, ay = fy, cx = bx + off, cy = by;
