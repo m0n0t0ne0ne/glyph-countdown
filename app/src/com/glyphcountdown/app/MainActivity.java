@@ -615,7 +615,8 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         private void geometry(int w) {
             classicZ = Prefs.classicZ(getContext());
             // the 2.4.7 Z sits past the back corner and above it: more room right and on top
-            float zRoom = (classicZ ? 18 : 22) * dp;
+            // (the 2.4.7 Z reaches about 20 dp past the back corner; x0 below keeps 3/4 of zRoom on the right)
+            float zRoom = (classicZ ? 18 : 30) * dp;
             s = Math.min(40 * dp, (w - zRoom) / (IsoPad.width("88:88:88", 1) + .6f * .866f));
             float tw = IsoPad.width(text, s);
             x0 = (w - tw - .6f * s * .866f - zRoom) / 2 + zRoom * .25f;
