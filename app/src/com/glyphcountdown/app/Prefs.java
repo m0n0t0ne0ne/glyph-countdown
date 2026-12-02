@@ -63,6 +63,15 @@ final class Prefs {
         p(c).edit().putString("widget_z", name).apply();
     }
 
+    /** Classic Z (Widget colour › Z): the 2.4.6 dimension, drawn on the line with end ticks. Off by default. */
+    static boolean classicZ(Context c) {
+        return p(c).getBoolean("z_classic", false);
+    }
+
+    static void setClassicZ(Context c, boolean on) {
+        p(c).edit().putBoolean("z_classic", on).apply();
+    }
+
     /** Widget background (Settings › Widget colour › Background): one of the BG_ sentinels, or a
      *  wallpaper colour as an opaque ARGB int. */
     static final int BG_PAD = 0, BG_GRAPHITE = 1, BG_CARBON = 2, BG_WHITE = 3, BG_BLUR = 4;

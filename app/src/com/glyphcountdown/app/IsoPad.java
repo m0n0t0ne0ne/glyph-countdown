@@ -23,6 +23,8 @@ final class IsoPad {
     /** Drafting colours for one theme, optionally retinted from the picked widget colour. */
     static final class Ink {
         int pad, ink, grid, back, acc, sub, alpha = 0xFF;
+        /** Widget colour › Classic Z: the 2.4.6 dimension. */
+        boolean classicZ;
         /** Background › Blur: the frosted wallpaper patch drawn as the card, or null. */
         Bitmap frost;
     }
@@ -114,7 +116,7 @@ final class IsoPad {
             float k = Math.min(w, h) / 170f, ox = (w - 170 * k) / 2, oy = (h - 170 * k) / 2;
             pad(cv, w, h, 22 * Math.min(w, h) / 170f, c, k, false);
             // room on the right for the Z dimension: extension lines, dots and the Z past the back corner
-            float maxD = 18, s = fit(time, 24, 150 - 20 - maxD * .866f - 16);
+            float maxD = 18, s = fit(time, 24, 150 - 20 - maxD * .866f - (c.classicZ ? 10 : 16));
             float d = maxD * f, x0 = 20, y0 = 46;
             wire(cv, time, ox + x0 * k, oy + y0 * k, s * k, d * k, 2.6f * k, c);
             float fx = ox + (x0 + width(time, s)) * k;   // the last digit's front top-right corner
@@ -269,6 +271,29 @@ final class IsoPad {
      */
     private static void dimension(Canvas cv, float fx, float fy, float bx, float by, float k, Ink c, Paint mono) {
         int col = withAlpha(c.acc, c.alpha);
+        zDimension(cv, fx, fy, bx, by, k, col, col, mono, c.classicZ);
+    }
+
+    /**
+     * The Z dimension, shared by the widgets and the app's timer screen. k: pixels per design unit.
+     * classic: the 2.4.6 drawing (Widget colour › Classic Z): the line 5 units right of the front
+     * corner, parallel to the depth, with end ticks and the Z beside its middle.
+     */
+    static void zDimension(Canvas cv, float fx, float fy, float bx, float by, float k, int col, int textCol, Paint mono, boolean classic) {
+        if (classic) {
+            float x1 = fx + 5 * k, y1 = fy, x2 = bx + 5 * k, y2 = by;
+            Paint p = stroke(col, Math.max(1f, .8f * k));
+            double a = Math.atan2(y2 - y1, x2 - x1);
+            float nx = (float) -Math.sin(a) * 3 * k, ny = (float) Math.cos(a) * 3 * k;
+            cv.drawLine(x1, y1, x2, y2, p);
+            cv.drawLine(x1 - nx, y1 - ny, x1 + nx, y1 + ny, p);
+            cv.drawLine(x2 - nx, y2 - ny, x2 + nx, y2 + ny, p);
+            mono.setTextSize(6.5f * k);
+            mono.setColor(textCol);
+            mono.setTextAlign(Paint.Align.LEFT);
+            cv.drawText("Z", (x1 + x2) / 2 + 4 * k, (y1 + y2) / 2 - 3 * k, mono);
+            return;
+        }
         Paint ext = stroke(col, Math.max(1f, .5f * k));
         float gap = 1.5f * k, off = 8 * k;
         cv.drawLine(fx + gap, fy, fx + off, fy, ext);
@@ -282,7 +307,7 @@ final class IsoPad {
         float len = (float) Math.hypot(cx - ax, cy - ay), ux = len > 0 ? (cx - ax) / len : 1, uy = len > 0 ? (cy - ay) / len : 0;
         float zx = cx + ux * 7.5f * k, zy = cy + uy * 7.5f * k, size = 8.5f * k;
         mono.setTextSize(size);
-        mono.setColor(col);
+        mono.setColor(textCol);
         mono.setTextAlign(Paint.Align.CENTER);
         cv.drawText("Z", zx, zy + size * .35f, mono);   // centred on the point, past the back dot
     }

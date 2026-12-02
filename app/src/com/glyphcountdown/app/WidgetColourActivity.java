@@ -122,6 +122,10 @@ public class WidgetColourActivity extends Activity {
         zs.add("");
         for (String n : WidgetColours.Z_NAMES) zs.add(n);
         zGrid(col, zs);
+        col.addView(toggle("Classic Z", "The Z as it was up to 2.4.6: on the line, with end ticks. For the widgets and the timer screen.",
+                Prefs.classicZ(this), new Toggled() {
+                    @Override public void set(boolean on) { Prefs.setClassicZ(WidgetColourActivity.this, on); }
+                }), new LinearLayout.LayoutParams(-1, -2));
 
         // Background: Nothing's cards, then the wallpaper's colours
         section(col, "BACKGROUND");
@@ -333,6 +337,15 @@ public class WidgetColourActivity extends Activity {
 
     /** Grid on or off: a ruled row with a switch, like the rows in Settings. */
     private View gridToggle() {
+        return toggle("Grid", "The isometric drafting grid on the card.", Prefs.widgetGrid(this), new Toggled() {
+            @Override public void set(boolean on) { Prefs.setWidgetGrid(WidgetColourActivity.this, on); }
+        });
+    }
+
+    interface Toggled { void set(boolean on); }
+
+    /** A ruled row with a title, a line of explanation and a switch. */
+    private View toggle(final String title, String sub, boolean initial, final Toggled onChange) {
         final LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(px(72));
@@ -342,24 +355,24 @@ public class WidgetColourActivity extends Activity {
         row.setFocusable(true);
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(text("Grid", 15, WHITE, Fonts.monoBold(this)));
-        TextView s = text("The isometric drafting grid on the card.", 12, GREY, Fonts.mono(this));
+        texts.addView(text(title, 15, WHITE, Fonts.monoBold(this)));
+        TextView s = text(sub, 12, GREY, Fonts.mono(this));
         s.setLineSpacing(0, 1.3f);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
         sl.topMargin = px(4);
         texts.addView(s, sl);
         row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
-        final Pad.Switch sw = new Pad.Switch(this, pal, Prefs.widgetGrid(this));
+        final Pad.Switch sw = new Pad.Switch(this, pal, initial);
         LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(px(52), px(30));
         swl.leftMargin = px(16);
         row.addView(sw, swl);
-        row.setContentDescription("Grid, " + (sw.on ? "on" : "off"));
+        row.setContentDescription(title + ", " + (sw.on ? "on" : "off"));
         row.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 sw.on = !sw.on;
                 sw.invalidate();
-                Prefs.setWidgetGrid(WidgetColourActivity.this, sw.on);
-                row.setContentDescription("Grid, " + (sw.on ? "on" : "off"));
+                onChange.set(sw.on);
+                row.setContentDescription(title + ", " + (sw.on ? "on" : "off"));
                 WidgetUpdater.updateAll(WidgetColourActivity.this);
                 refresh();
             }

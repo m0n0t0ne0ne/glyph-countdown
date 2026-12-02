@@ -519,7 +519,7 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
     @Override
     protected void onResume() {
         super.onResume();
-        if (pal.stale(this)) { recreate(); return; } // theme or widget colour changed in Settings
+        if (pal.stale(this)) { recreate(); return; } // theme changed in Settings
         st.addListener(this);
         if (gravity != null) sensors.registerListener(this, gravity, SensorManager.SENSOR_DELAY_UI);
         refresh();
@@ -581,6 +581,7 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         private final float[] centres = new float[3], bounds = new float[4];
         private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float s, x0, top;
+        private boolean classicZ;
 
         TimeView(Context c) {
             super(c);
@@ -612,11 +613,13 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
 
         /** The size fits the widest time (88:88:88); the spacing and centring follow the digits shown. */
         private void geometry(int w) {
-            float zRoom = 18 * dp;
+            classicZ = Prefs.classicZ(getContext());
+            // the 2.4.7 Z sits past the back corner and above it: more room right and on top
+            float zRoom = (classicZ ? 18 : 22) * dp;
             s = Math.min(40 * dp, (w - zRoom) / (IsoPad.width("88:88:88", 1) + .6f * .866f));
             float tw = IsoPad.width(text, s);
             x0 = (w - tw - .6f * s * .866f - zRoom) / 2 + zRoom * .25f;
-            top = .6f * s * .5f + 6 * dp;
+            top = .6f * s * .5f + (classicZ ? 6 : 12) * dp;
             for (int i = 0; i < 3; i++) centres[i] = x0 + (IsoPad.left(text, 3 * i, s) + IsoPad.right(text, 3 * i + 1, s)) / 2;
             bounds[0] = 0;
             bounds[1] = x0 + IsoPad.left(text, 2, s);
@@ -646,8 +649,17 @@ public class MainActivity extends Activity implements TimerState.Listener, DialV
         @Override protected void onDraw(Canvas c) {
             float d = .6f * s * depth, fw = Math.max(2f, .1f * s);
             IsoPad.wire(c, text, x0, top, s, d, fw, inks, backCol, alpha);
-            // the Z dimension: how deep the time still is
-            if (d > 1.5f * dp) {
+            if (Prefs.classicZ(getContext()) != classicZ) requestLayout();   // switched on the Widget colour page
+            // the Z dimension: how deep the time still is (2.4.7, as on the widgets)
+            if (d > 1.5f * dp && !classicZ) {
+                float fx = x0 + IsoPad.width(text, s);
+                label.setTextSize(10 * dp);
+                label.setLetterSpacing(0);
+                int lineCol = (pal.acc & 0x00FFFFFF) | (alpha << 24), textCol = (pal.accText & 0x00FFFFFF) | (alpha << 24);
+                IsoPad.zDimension(c, fx, top, fx + d * .866f, top - d * .5f, 1.1f * dp, lineCol, textCol, label, false);
+                label.setTextAlign(Paint.Align.CENTER);
+                label.setLetterSpacing(0.15f);
+            } else if (d > 1.5f * dp) {
                 float zx = x0 + IsoPad.width(text, s) + 7 * dp, zy = top;
                 float ex = zx + d * .866f, ey = zy - d * .5f;
                 line.setColor(pal.acc);

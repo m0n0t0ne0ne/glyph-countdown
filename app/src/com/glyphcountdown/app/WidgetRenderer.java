@@ -49,6 +49,7 @@ final class WidgetRenderer {
         Canvas cv = new Canvas(bm);
         // 2.3: every size is drawn as the Isometric Pad (see IsoPad)
         IsoPad.Ink ink = IsoPad.ink(dark, colour, Prefs.widgetZ(c), translucent, bg, grid, st);
+        ink.classicZ = Prefs.classicZ(c);
         if (bg == Prefs.BG_BLUR) ink.frost = frost;   // null until the wallpaper and position are known
         IsoPad.draw(c, cv, kind, w, h, st, ink);
         return bm;

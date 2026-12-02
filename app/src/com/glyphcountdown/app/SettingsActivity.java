@@ -183,7 +183,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (pal.stale(this)) { recreate(); return; } // a new widget colour retints the app too
+        if (pal.stale(this)) { recreate(); return; } // the theme changed
         String ch = Palette.choice(this);
         themeSub.setText(Palette.PHONE.equals(ch)
                 ? "For the app and widgets. Following your phone (Display › Appearance): "

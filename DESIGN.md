@@ -297,7 +297,7 @@ Ink, sub, faint, rule and alarm are fixed or derived, so legibility never depend
 
 **The Readable Red Rule.** Red as small text always uses `acc-text`, stepped toward ink in tenths until it reaches 4.5:1 on the pad. Lines and shapes may use the raw red.
 
-**The Retint, Not Repaint Rule.** The widget colour moves pad, grid, back and red; it never touches ink, secondary ink or alarm. Since 2.4.7 the widgets' Z dimension can take its own colour (Widget colour › Z), picked apart from the lines; the app's red is unchanged by it, and the Widget colour page itself always keeps the plain colours.
+**The Retint, Not Repaint Rule.** The widget colour moves pad, grid, back and red; it never touches ink, secondary ink or alarm. Since 2.4.7 the widgets' Z dimension can take its own colour (Widget colour › Z), picked apart from the lines; the app's red is unchanged by it. Since 2.4.8 the app's pages always keep the plain drafting colours: Lines and Z retint the widgets only. Widget colour › Classic Z brings back the 2.4.6 Z (on the line, end ticks) on the widgets and the timer screen.
 
 ### Website
 The site declares the same tokens as CSS custom properties (`--pad`, `--ink`, `--grid`, `--back`, `--acc`, `--acc-text`, `--sub`, `--faint`, `--rule`, `--alarm`) with the light values on `:root` and the `-dark` values under `prefers-color-scheme: dark`. The ground is `pad` / `pad-dark`, ruled in `grid` / `grid-dark`. Two colours exist only on the web:

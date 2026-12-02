@@ -6,8 +6,8 @@ import android.content.res.Configuration;
 import android.view.WindowInsetsController;
 
 /**
- * App colours for the chosen theme (2.4): the widgets' Isometric Pad drafting colours, retinted from
- * the colour picked in Settings › Widget colour, so the app and the widgets are one drawing.
+ * App colours for the chosen theme (2.4): the widgets' Isometric Pad drafting colours. Up to 2.4.7
+ * they were retinted from Settings › Widget colour; since 2.4.8 the app keeps the plain colours.
  * Settings › Theme picks Phone (follow the phone's Display › Appearance), Light or Dark.
  *
  * Drafting roles: pad (the page), ink (lettering and front edges), grid (the isometric ruling),
@@ -82,14 +82,17 @@ final class Palette {
         return phoneIsDark(c);
     }
 
-    static Palette of(Context c) { return new Palette(isDark(c), Prefs.widgetColour(c)); }
+    /**
+     * The app's colours: always the plain drafting colours for the theme. Since 2.4.8 the widget
+     * colour (Lines) and the Z colour tint only the widgets, never the app's pages.
+     */
+    static Palette of(Context c) { return new Palette(isDark(c), 0); }
 
-    /** The plain drafting colours, whatever the widget colour: the Widget colour page itself, so
-     *  picking a colour changes only the widget preview, never the page around it. */
-    static Palette plain(Context c) { return new Palette(isDark(c), 0); }
+    /** Same as of(): kept for the Widget colour page, which must never take the picked colour. */
+    static Palette plain(Context c) { return of(c); }
 
-    /** True when the theme or the widget colour changed since this palette was made: redraw the screen. */
-    boolean stale(Context c) { return isDark(c) != dark || Prefs.widgetColour(c) != colour; }
+    /** True when the theme changed since this palette was made: redraw the screen. */
+    boolean stale(Context c) { return isDark(c) != dark; }
 
     /** Dark status and navigation bar icons on the light theme. */
     static void applyBars(Activity a, Palette p) {
