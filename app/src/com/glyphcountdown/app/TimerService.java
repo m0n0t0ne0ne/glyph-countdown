@@ -61,6 +61,7 @@ public class TimerService extends Service {
     private PowerManager.WakeLock wakeLock;
     private GlyphMatrixManager gm;
     private boolean gmReady;
+    private boolean sentBlank;       // the matrix already shows a blank frame, so don't send another
     private int matrixSize = MatrixRenderer.SIZE; // 25 on Phone (3), 13 on Phone (4a) Pro
     private Ringtone ringtone;       // fallback if the sound can't be opened with MediaPlayer
     private MediaPlayer player;      // alarm sound; its position paces the synced animation
@@ -99,6 +100,7 @@ public class TimerService extends Service {
                 return;
             }
             pushMatrix();
+            if (screenOn) WidgetUpdater.updateAll(c); // not redrawn while the screen was off
         }
     };
 
@@ -284,7 +286,7 @@ public class TimerService extends Service {
             if (sec != lastSecond) {
                 lastSecond = sec;
                 st.notifyChanged();
-                WidgetUpdater.updateAll(TimerService.this);
+                if (screenOn) WidgetUpdater.updateAll(TimerService.this);
             }
             // the styles move smoothly (waves, orbits, blinking), so they refresh faster than the ring
             handler.postDelayed(this, CountdownStyles.RING.equals(Prefs.style(TimerService.this)) ? 200 : 100);
@@ -297,7 +299,7 @@ public class TimerService extends Service {
             st.blink = !st.blink;
             if (MorphEngine.DEFAULT.equals(anim)) pushMatrix(); // otherwise animTick draws the matrix
             st.notifyChanged();
-            WidgetUpdater.updateAll(TimerService.this); // red pulses on the widgets
+            if (screenOn) WidgetUpdater.updateAll(TimerService.this); // red pulses on the widgets
             if ((ringtone != null || player != null) && SystemClock.elapsedRealtime() - doneAt > ALARM_SOUND_MAX_MS) stopAlarm();
             handler.postDelayed(this, 500);
         }
@@ -333,6 +335,7 @@ public class TimerService extends Service {
                             gm.register(Glyph.DEVICE_23112);
                         }
                         try { gm.setGlyphMatrixTimeout(false); } catch (Throwable ignored) {}
+                        sentBlank = false;
                         gmReady = true;
                         st.matrixActive = true;
                         handler.post(new Runnable() {
@@ -344,6 +347,7 @@ public class TimerService extends Service {
                 }
                 @Override public void onServiceDisconnected(ComponentName name) {
                     gmReady = false;
+                    sentBlank = false;
                     st.matrixActive = false;
                     st.notifyChanged();
                 }
@@ -356,7 +360,12 @@ public class TimerService extends Service {
     private void pushMatrix() {
         if (!gmReady || gm == null) return;
         try {
-            gm.setAppMatrixFrame(matrixFrame());
+            int[] frame = matrixFrame();
+            boolean blank = true;
+            for (int v : frame) if (v != 0) { blank = false; break; }
+            if (blank && sentBlank) return;
+            gm.setAppMatrixFrame(frame);
+            sentBlank = blank;
         } catch (Throwable ignored) {}
     }
 
@@ -430,6 +439,7 @@ public class TimerService extends Service {
         try { gm.unInit(); } catch (Throwable ignored) {}
         gm = null;
         gmReady = false;
+        sentBlank = false;
         st.matrixActive = false;
     }
 
